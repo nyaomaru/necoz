@@ -11,7 +11,7 @@
   background: transparent;
   border-radius: 0;
   color: var(--main);
-  cursor: pointer;
+  cursor: var(--necoz-cursor);
   pointer-events: auto;
   position: relative;
   z-index: var(--mail-dialog-trigger-layer);
@@ -44,7 +44,7 @@
   z-index: var(--mail-dialog-layer-backdrop);
   border: 0;
   background: rgba(0, 0, 0, 0.8);
-  cursor: pointer;
+  cursor: var(--necoz-cursor);
 }
 
 .mail-dialog-frame {
@@ -146,7 +146,7 @@
   background: transparent;
   border-radius: 0;
   color: var(--main);
-  cursor: pointer;
+  cursor: var(--necoz-cursor);
 }
 
 .mail-dialog-close svg {
