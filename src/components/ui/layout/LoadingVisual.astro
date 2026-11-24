@@ -1,0 +1,25 @@
+<div class="loading-visual" aria-hidden="true">
+  <img src="/assets/animation/necoz_loading.gif" alt="" />
+</div>
+
+<style>
+  .loading-visual {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+  }
+
+  .loading-visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transform: translateY(-2vh);
+  }
+
+  @media (--necoz-phone) {
+    .loading-visual img {
+      object-fit: cover;
+      transform: none;
+    }
+  }
+</style>

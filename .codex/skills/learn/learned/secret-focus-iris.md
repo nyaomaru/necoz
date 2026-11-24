@@ -12,9 +12,9 @@ The secret-page entrance is a full-viewport focus, not a walker scene. A black P
 
 - Dispatch `necoz:virtual-scroll-end` only when both the rendered and target virtual positions are within one pixel of the full range.
 - Lock page scroll with `data-scroll-locked` on `documentElement` for the duration of the close.
-- Scale the cutout PNG with `--secret-focus-size`. Keep four black bars in the space outside the image so a size below the viewport still covers the screen.
+- Scale the square cutout PNG with `--secret-focus-size`, keep its intrinsic aspect ratio, and override the global image maximum width so the viewport cannot squash it. Keep four black bars in the space outside the image so a size below the viewport still covers the screen.
 - At size 0, store `necoz-secret-entry=closed` and navigate to `/secret/`.
-- On that page, an inline head script reads the same key and sets `data-secret-focus="loading"` before paint. The page module then holds the black loading frame for 2 seconds and grows the cutout from 0 to 3000 over 2 seconds.
+- On that page, an inline head script reads the same key and sets `data-secret-focus="loading"` before paint. The page module shows the shared homepage loading visual for 2 seconds, then grows the cutout from 0 to 3000. In both directions the first half takes 1 second and the second half takes 0.5 seconds.
 - Remove the overlay after the open so the secret page is fully visible. Skip the iris when `prefers-reduced-motion: reduce` matches.
 
 ## Example
@@ -33,11 +33,12 @@ if (atEnd) {
 
 ## When To Use
 
-Use this for a page-to-page iris that must survive a navigation. Keep the cutout asset black outside the character and transparent inside it. Replace `public/assets/focus/nyaomaru-focus.png` without changing the size timing.
+Use this for a page-to-page iris that must survive a navigation. Keep the cutout asset square, black outside the character, and transparent inside it.
 
 ## Related Files
 
 - `src/components/ui/layout/SecretFocusOverlay.astro`
+- `src/components/ui/layout/LoadingVisual.astro`
 - `src/lib/secret-focus/focus-transition.ts`
 - `src/lib/secret-focus/setup-secret-focus.ts`
 - `src/components/ui/scroll/virtual-scroll-end.ts`

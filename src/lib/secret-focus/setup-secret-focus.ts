@@ -7,6 +7,7 @@ import {
   SECRET_FOCUS_START_SIZE_PX,
   SECRET_LOADING_DURATION_MS,
   SECRET_PAGE_PATH,
+  getSecretFocusDuration,
   getSecretFocusSize,
 } from '~/lib/secret-focus/focus-transition';
 
@@ -69,7 +70,7 @@ const animateFocusSize = (overlay: HTMLElement, from: number, to: number, durati
         }),
       );
 
-      if (elapsedMs >= durationMs) {
+      if (elapsedMs >= getSecretFocusDuration(durationMs)) {
         setFocusSize(overlay, to);
         resolve();
         return;

@@ -7,6 +7,7 @@ import DesignOverlay from "~/components/ui/layout/DesignOverlay.astro";
 import SecretFocusOverlay from "~/components/ui/layout/SecretFocusOverlay.astro";
 import Footer from "~/components/ui/layout/Footer.astro";
 import Header from "~/components/ui/layout/Header.astro";
+import LoadingVisual from "~/components/ui/layout/LoadingVisual.astro";
 import NyaomaruWalker from "~/components/ui/nyaomaru/NyaomaruWalker.astro";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE } from "~/lib/site-metadata";
 import Layout from "~/layouts/Layout.astro";
@@ -18,7 +19,7 @@ import Layout from "~/layouts/Layout.astro";
   canonicalPath="/"
 >
   <div class="loading-screen" aria-hidden="true">
-    <img src="/assets/animation/necoz_loading.gif" alt="" />
+    <LoadingVisual />
   </div>
   <div class="pixel-page">
     <main id="top">
@@ -48,20 +49,6 @@ import Layout from "~/layouts/Layout.astro";
     place-items: center;
     background: var(--bg);
     animation: finish-loading 2s forwards;
-  }
-
-  .loading-screen img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    transform: translateY(-2vh);
-  }
-
-  @media (--necoz-phone) {
-    .loading-screen img {
-      object-fit: cover;
-      transform: none;
-    }
   }
 
   @keyframes finish-loading {

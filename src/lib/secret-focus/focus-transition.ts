@@ -9,6 +9,8 @@ export const SECRET_ENTRY_STORAGE_KEY = 'necoz-secret-entry';
 export const SECRET_ENTRY_CLOSED_VALUE = 'closed';
 export const SECRET_PAGE_PATH = '/secret/';
 
+export const getSecretFocusDuration = (durationMs: number) => Math.max(0, durationMs * 0.75);
+
 export const getSecretFocusSize = ({
   durationMs,
   elapsedMs,
@@ -24,7 +26,12 @@ export const getSecretFocusSize = ({
     return to;
   }
 
-  const progress = clamp(elapsedMs / durationMs, 0, 1);
+  const baselineProgress = Math.max(0, elapsedMs / durationMs);
+  const progress = clamp(
+    baselineProgress <= 0.5 ? baselineProgress : 0.5 + (baselineProgress - 0.5) * 2,
+    0,
+    1,
+  );
 
   return from + (to - from) * progress;
 };
