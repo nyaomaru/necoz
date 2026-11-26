@@ -1,5 +1,11 @@
 import { BREAKPOINT_PIXELS } from '~/styles/breakpoints.mjs';
 
+const APPROACH_DURATION_MS = 3000;
+const OPEN_DURATION_MS = 2000;
+
+export const getEntryDuration = (approachDistance: number, entryDistance: number) =>
+  approachDistance > 0 ? (APPROACH_DURATION_MS * entryDistance) / approachDistance / 2 : 0;
+
 export const setupSecretHouse = () => {
   const scene = document.querySelector<HTMLElement>('[data-secret-house]');
   const door = scene?.querySelector<HTMLButtonElement>('[data-house-door]');
@@ -16,7 +22,18 @@ export const setupSecretHouse = () => {
       scene.dataset.state = 'entered';
       return;
     }
-    scene.dataset.state = 'walking';
+    const sceneRect = scene.getBoundingClientRect();
+    const walkerRect = walker.getBoundingClientRect();
+    const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const entryX = sceneRect.width * 0.76;
+    const approachX = sceneRect.width * 0.724 - 2 * rem - sceneRect.width * 0.039;
+    const approachDistance = Math.max(0, approachX - (walkerRect.left - sceneRect.left));
+    const entryDistance = entryX - approachX;
+    scene.style.setProperty(
+      '--house-entry-duration',
+      `${getEntryDuration(approachDistance, entryDistance)}ms`,
+    );
+    scene.dataset.state = 'approach';
   };
 
   door.addEventListener('click', enterHouse);
@@ -39,6 +56,13 @@ export const setupSecretHouse = () => {
     }
   });
   walker.addEventListener('animationend', (event) => {
-    if (event.animationName === 'walk-to-house') scene.dataset.state = 'entered';
+    if (event.animationName === 'approach-house' && scene.dataset.state === 'approach') {
+      scene.dataset.state = 'open';
+      window.setTimeout(() => {
+        if (scene.dataset.state === 'open') scene.dataset.state = 'enter';
+      }, OPEN_DURATION_MS);
+    } else if (event.animationName === 'enter-house' && scene.dataset.state === 'enter') {
+      scene.dataset.state = 'entered';
+    }
   });
 };

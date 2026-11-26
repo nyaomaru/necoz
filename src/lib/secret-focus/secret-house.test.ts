@@ -1,13 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { setupSecretHouse } from './secret-house';
+import { getEntryDuration, setupSecretHouse } from './secret-house';
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.useRealTimers();
   document.body.innerHTML = '';
 });
 
 describe('secret house entry', () => {
-  it('starts on a downward wheel and closes the house when the walker finishes', () => {
+  it('approaches, holds the open door for two seconds, then enters', () => {
+    vi.useFakeTimers();
     document.body.innerHTML =
       '<div data-secret-house><button data-house-door></button><img data-house-walker></div>';
     vi.stubGlobal(
@@ -20,12 +22,25 @@ describe('secret house entry', () => {
     setupSecretHouse();
 
     window.dispatchEvent(new WheelEvent('wheel', { deltaY: 1 }));
-    expect(scene.dataset.state).toBe('walking');
+    expect(scene.dataset.state).toBe('approach');
     expect(door.disabled).toBe(true);
 
     const event = new Event('animationend');
-    Object.defineProperty(event, 'animationName', { value: 'walk-to-house' });
+    Object.defineProperty(event, 'animationName', { value: 'approach-house' });
     walker.dispatchEvent(event);
+    expect(scene.dataset.state).toBe('open');
+    vi.advanceTimersByTime(1999);
+    expect(scene.dataset.state).toBe('open');
+    vi.advanceTimersByTime(1);
+    expect(scene.dataset.state).toBe('enter');
+
+    const enterEvent = new Event('animationend');
+    Object.defineProperty(enterEvent, 'animationName', { value: 'enter-house' });
+    walker.dispatchEvent(enterEvent);
     expect(scene.dataset.state).toBe('entered');
+  });
+
+  it('uses twice the approach speed while entering', () => {
+    expect(getEntryDuration(300, 100)).toBe(500);
   });
 });
