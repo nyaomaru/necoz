@@ -4,6 +4,7 @@ const APPROACH_DURATION_MS = 1500;
 const OPEN_DURATION_MS = 1750;
 const INSIDE_DURATION_MS = 500;
 const PHONE_SPEED_MULTIPLIER = 1.5;
+const AUTO_START_DELAY_MS = 1000;
 
 export const getApproachDuration = (distance: number, previousDistance: number) =>
   previousDistance > 0 ? (1000 * distance) / previousDistance : 1000;
@@ -13,18 +14,21 @@ export const getEntryDuration = (approachDistance: number, entryDistance: number
 
 export const setupSecretHouse = () => {
   const scene = document.querySelector<HTMLElement>('[data-secret-house]');
-  const door = scene?.querySelector<HTMLButtonElement>('[data-house-door]');
   const walker = scene?.querySelector<HTMLImageElement>('[data-house-walker]');
 
-  if (!scene || !door || !walker) return;
+  if (!scene || !walker) return;
+
+  const finishEntry = () => {
+    scene.dataset.state = 'entered';
+    window.dispatchEvent(new Event('necoz:secret-house-entered'));
+  };
 
   const enterHouse = () => {
     if (scene.dataset.state) return;
     if (document.querySelector('[data-secret-focus-overlay].is-active')) return;
 
-    door.disabled = true;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      scene.dataset.state = 'entered';
+      finishEntry();
       return;
     }
     const sceneRect = scene.getBoundingClientRect();
@@ -50,63 +54,19 @@ export const setupSecretHouse = () => {
     scene.dataset.state = 'approach';
   };
 
-  door.addEventListener('click', enterHouse);
-  let touchStartY: number | null = null;
-  window.addEventListener(
-    'touchstart',
-    (event) => {
-      if (
-        window.innerWidth > BREAKPOINT_PIXELS.phone ||
-        event.touches.length !== 1 ||
-        (event.target instanceof Element &&
-          event.target.closest('a, button, input, textarea, select'))
-      ) {
-        touchStartY = null;
-        return;
-      }
-      touchStartY = event.touches[0].clientY;
-    },
-    { passive: true },
-  );
-  window.addEventListener(
-    'touchend',
-    (event) => {
-      if (
-        touchStartY !== null &&
-        event.changedTouches[0] &&
-        touchStartY - event.changedTouches[0].clientY >= 30
-      ) {
-        enterHouse();
-      }
-      touchStartY = null;
-    },
-    { passive: true },
-  );
-  window.addEventListener(
-    'touchcancel',
-    () => {
-      touchStartY = null;
-    },
-    { passive: true },
-  );
-  window.addEventListener(
-    'wheel',
-    (event) => {
-      if (event.deltaY > 0) enterHouse();
-    },
-    { passive: true },
-  );
-  window.addEventListener('keydown', (event) => {
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (
-      event.target instanceof HTMLElement &&
-      event.target.closest('a, button, input, textarea, select')
-    )
-      return;
-    if (['ArrowDown', 'PageDown', ' '].includes(event.key)) {
-      enterHouse();
-    }
-  });
+  let startScheduled = false;
+  const scheduleEntry = () => {
+    if (startScheduled) return;
+    startScheduled = true;
+    window.setTimeout(enterHouse, AUTO_START_DELAY_MS);
+  };
+  window.addEventListener('necoz:secret-house-ready', scheduleEntry, { once: true });
+  if (
+    document.documentElement.dataset.secretFocus !== 'loading' &&
+    !document.querySelector('[data-secret-focus-overlay].is-active')
+  ) {
+    scheduleEntry();
+  }
   walker.addEventListener('animationend', (event) => {
     if (event.animationName === 'approach-house' && scene.dataset.state === 'approach') {
       scene.dataset.state = 'open';
@@ -116,7 +76,7 @@ export const setupSecretHouse = () => {
     } else if (event.animationName === 'enter-house' && scene.dataset.state === 'enter') {
       scene.dataset.state = 'inside';
       window.setTimeout(() => {
-        if (scene.dataset.state === 'inside') scene.dataset.state = 'entered';
+        if (scene.dataset.state === 'inside') finishEntry();
       }, INSIDE_DURATION_MS);
     }
   });

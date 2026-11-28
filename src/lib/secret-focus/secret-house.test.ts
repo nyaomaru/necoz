@@ -4,11 +4,12 @@ import { getApproachDuration, getEntryDuration, setupSecretHouse } from './secre
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
+  delete document.documentElement.dataset.secretFocus;
   document.body.innerHTML = '';
 });
 
 describe('secret house entry', () => {
-  it('approaches, holds the open door for 1.75 seconds, then enters', () => {
+  it('starts one second after the scene is ready, then enters the room', () => {
     vi.useFakeTimers();
     document.body.innerHTML =
       '<div data-secret-house><button data-house-door></button><img data-house-walker></div>';
@@ -18,12 +19,14 @@ describe('secret house entry', () => {
     );
     const scene = document.querySelector<HTMLElement>('[data-secret-house]')!;
     const walker = document.querySelector<HTMLImageElement>('[data-house-walker]')!;
-    const door = document.querySelector<HTMLButtonElement>('[data-house-door]')!;
+    const entered = vi.fn();
+    window.addEventListener('necoz:secret-house-entered', entered, { once: true });
     setupSecretHouse();
 
-    window.dispatchEvent(new WheelEvent('wheel', { deltaY: 1 }));
+    vi.advanceTimersByTime(999);
+    expect(scene.dataset.state).toBeUndefined();
+    vi.advanceTimersByTime(1);
     expect(scene.dataset.state).toBe('approach');
-    expect(door.disabled).toBe(true);
 
     const event = new Event('animationend');
     Object.defineProperty(event, 'animationName', { value: 'approach-house' });
@@ -42,6 +45,7 @@ describe('secret house entry', () => {
     expect(scene.dataset.state).toBe('inside');
     vi.advanceTimersByTime(1);
     expect(scene.dataset.state).toBe('entered');
+    expect(entered).toHaveBeenCalledOnce();
   });
 
   it('preserves movement speeds when the approach distance grows', () => {
@@ -49,7 +53,9 @@ describe('secret house entry', () => {
     expect(getEntryDuration(300, 100)).toBe(250);
   });
 
-  it('starts a phone entry on an upward swipe, but not a tap', () => {
+  it('waits for loading to finish before starting on a phone', () => {
+    vi.useFakeTimers();
+    document.documentElement.dataset.secretFocus = 'loading';
     document.body.innerHTML =
       '<div data-secret-house><button data-house-door></button><img data-house-walker></div>';
     vi.stubGlobal('innerWidth', 390);
@@ -63,16 +69,11 @@ describe('secret house entry', () => {
     vi.spyOn(walker, 'getBoundingClientRect').mockReturnValue({ left: 35.1 } as DOMRect);
     setupSecretHouse();
 
-    const touch = (type: string, key: string, y: number) => {
-      const event = new Event(type);
-      Object.defineProperty(event, key, { value: [{ clientY: y }] });
-      window.dispatchEvent(event);
-    };
-    touch('touchstart', 'touches', 300);
-    touch('touchend', 'changedTouches', 290);
+    vi.advanceTimersByTime(2000);
     expect(scene.dataset.state).toBeUndefined();
-    touch('touchstart', 'touches', 300);
-    touch('touchend', 'changedTouches', 200);
+    delete document.documentElement.dataset.secretFocus;
+    window.dispatchEvent(new Event('necoz:secret-house-ready'));
+    vi.advanceTimersByTime(1000);
     expect(scene.dataset.state).toBe('approach');
     const approachDistance = 390 * (0.58 - 0.095) - 32 - 35.1;
     const newApproachDistance = 390 * 0.625 - 35.1;

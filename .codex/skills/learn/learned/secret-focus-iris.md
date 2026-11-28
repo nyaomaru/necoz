@@ -13,8 +13,8 @@ The secret-page entrance is a full-viewport focus, not a walker scene. A black P
 - Dispatch `necoz:virtual-scroll-end` only when both the rendered and target virtual positions are within one pixel of the full range.
 - Lock page scroll with `data-scroll-locked` on `documentElement` for the duration of the close.
 - Scale the square cutout PNG with `--secret-focus-size`, keep its intrinsic aspect ratio, and override the global image maximum width so the viewport cannot squash it. Keep four black bars in the space outside the image so a size below the viewport still covers the screen.
-- At size 0, store `necoz-secret-entry=closed` and navigate to `/secret/`.
-- On that page, an inline head script reads the same key and sets `data-secret-focus="loading"` before paint. The page module shows the shared homepage loading visual for 2 seconds, then grows the cutout from 0 to 3000. In both directions the first half takes 1 second and the second half takes 0.5 seconds.
+- On the initial navigation to `/secret/`, show only the shared homepage loading visual. Store `necoz-secret-entry=closed` so an inline head script can keep loading visible before paint; hide it after 2 seconds and notify the house scene that it is ready.
+- After the house entry finishes, close the cutout, swap the house view for the room while covered, then reopen it. In both directions the first half takes 1 second and the second half takes 0.5 seconds.
 - Remove the overlay after the open so the secret page is fully visible. Skip the iris when `prefers-reduced-motion: reduce` matches.
 
 ## Example

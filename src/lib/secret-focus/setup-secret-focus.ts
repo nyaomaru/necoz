@@ -96,6 +96,41 @@ const runExit = async (overlay: HTMLElement) => {
   document.documentElement.setAttribute('data-scroll-locked', '');
 
   if (!prefersReducedMotion()) {
+    showOverlay(overlay, SECRET_FOCUS_END_SIZE_PX);
+    overlay.classList.add('is-loading');
+  }
+
+  writeClosedEntry();
+  window.location.assign(overlay.dataset.secretFocusPath || SECRET_PAGE_PATH);
+};
+
+const runEnter = async (overlay: HTMLElement) => {
+  if (!readClosedEntry() && document.documentElement.dataset.secretFocus !== 'loading') {
+    window.dispatchEvent(new Event('necoz:secret-house-ready'));
+    return;
+  }
+
+  if (prefersReducedMotion()) {
+    clearClosedEntry();
+    hideOverlay(overlay);
+    window.dispatchEvent(new Event('necoz:secret-house-ready'));
+    return;
+  }
+
+  showOverlay(overlay, SECRET_FOCUS_END_SIZE_PX);
+  overlay.classList.add('is-loading');
+  await wait(SECRET_LOADING_DURATION_MS);
+  clearClosedEntry();
+  hideOverlay(overlay);
+  window.dispatchEvent(new Event('necoz:secret-house-ready'));
+};
+
+const runRoomTransition = async (overlay: HTMLElement) => {
+  const house = document.querySelector<HTMLElement>('[data-secret-house-view]');
+  const room = document.querySelector<HTMLElement>('[data-secret-room]');
+  if (!house || !room) return;
+
+  if (!prefersReducedMotion()) {
     showOverlay(overlay, SECRET_FOCUS_START_SIZE_PX);
     await nextFrame();
     await animateFocusSize(
@@ -106,34 +141,18 @@ const runExit = async (overlay: HTMLElement) => {
     );
   }
 
-  writeClosedEntry();
-  window.location.assign(overlay.dataset.secretFocusPath || SECRET_PAGE_PATH);
-};
+  house.hidden = true;
+  room.hidden = false;
 
-const runEnter = async (overlay: HTMLElement) => {
-  if (!readClosedEntry() && document.documentElement.dataset.secretFocus !== 'loading') {
-    return;
+  if (!prefersReducedMotion()) {
+    await nextFrame();
+    await animateFocusSize(
+      overlay,
+      SECRET_FOCUS_END_SIZE_PX,
+      SECRET_FOCUS_START_SIZE_PX,
+      SECRET_FOCUS_OUT_DURATION_MS,
+    );
   }
-
-  if (prefersReducedMotion()) {
-    clearClosedEntry();
-    hideOverlay(overlay);
-    return;
-  }
-
-  showOverlay(overlay, SECRET_FOCUS_END_SIZE_PX);
-  overlay.classList.add('is-loading');
-  await wait(SECRET_LOADING_DURATION_MS);
-  overlay.classList.remove('is-loading');
-  document.documentElement.removeAttribute('data-secret-focus');
-  await nextFrame();
-  await animateFocusSize(
-    overlay,
-    SECRET_FOCUS_END_SIZE_PX,
-    SECRET_FOCUS_START_SIZE_PX,
-    SECRET_FOCUS_OUT_DURATION_MS,
-  );
-  clearClosedEntry();
   hideOverlay(overlay);
 };
 
@@ -148,6 +167,13 @@ export const setupSecretFocus = () => {
   document.body.append(overlay);
 
   if (overlay.dataset.secretFocusMode === 'enter') {
+    window.addEventListener(
+      'necoz:secret-house-entered',
+      () => {
+        void runRoomTransition(overlay);
+      },
+      { once: true },
+    );
     void runEnter(overlay);
     return;
   }

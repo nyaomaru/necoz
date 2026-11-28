@@ -7,18 +7,20 @@ import { MEDIA_QUERIES } from "~/styles/breakpoints.mjs";
 type Props = {
   /** Destination used by the Necoz logo link. */
   homeHref?: string;
+  /** Green and black styling for the secret room. */
+  theme?: "default" | "room";
 };
 
-const { homeHref = "#top" } = Astro.props as Props;
+const { homeHref = "#top", theme = "default" } = Astro.props as Props;
 ---
 
-<header class="stage-header">
+<header class:list={["stage-header", { "stage-header--room": theme === "room" }]}>
   <picture class="header-clouds" aria-hidden="true">
     <source
-      srcset="/assets/backgrounds/smartphone_header-and-footer.png"
+      srcset={theme === "room" ? "/assets/backgrounds/smartphone-header-and-footer-green.png" : "/assets/backgrounds/smartphone_header-and-footer.png"}
       media={MEDIA_QUERIES.phone}
     />
-    <img src="/assets/backgrounds/header-and-footer.png" alt="Necoz header background" />
+    <img src={theme === "room" ? "/assets/backgrounds/header-and-footer-green.png" : "/assets/backgrounds/header-and-footer.png"} alt="Necoz header background" />
   </picture>
   <div class="header-overlay">
     <div class="brand">
@@ -218,6 +220,19 @@ const { homeHref = "#top" } = Astro.props as Props;
   .portfolio-link:focus-visible img {
     content: url("/assets/icons/portfolio_green.png");
   }
+
+  .stage-header--room .brand img { filter: brightness(0); }
+  .stage-header--room .brand a::after { background: #e9ff66; }
+  .stage-header--room .social-menu { background-image: url("/assets/icons/menu_green.png"); }
+  .stage-header--room .social-menu :global(.mail-dialog-trigger)::after,
+  .stage-header--room .social-menu :global(.icon-link)::after { background: #171717; }
+  .stage-header--room .social-menu :global(.mail-dialog-trigger__icon) { content: url("/assets/icons/icon_mail_yellow.png"); }
+  .stage-header--room .social-menu :global(.social-link--github) { content: url("/assets/icons/icon_github_yellow.png"); }
+  .stage-header--room .social-menu :global(.social-link--linkedin) { content: url("/assets/icons/icon_linkedin_yellow.png"); }
+  .stage-header--room .social-menu :global(.social-link--x) { content: url("/assets/icons/icon_x_yellow.png"); }
+  .stage-header--room .portfolio-link img { content: url("/assets/icons/portfolio_green.png"); }
+  .stage-header--room .portfolio-link:hover img,
+  .stage-header--room .portfolio-link:focus-visible img { content: url("/assets/icons/portfolio_yellow.png"); }
 
   :global(.icon-link:hover) {
     opacity: 1;
