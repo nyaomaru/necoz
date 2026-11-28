@@ -45,6 +45,10 @@ describe('secret house entry', () => {
     expect(scene.dataset.state).toBe('inside');
     vi.advanceTimersByTime(1);
     expect(scene.dataset.state).toBe('entered');
+    expect(entered).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(499);
+    expect(entered).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
     expect(entered).toHaveBeenCalledOnce();
   });
 
@@ -66,7 +70,7 @@ describe('secret house entry', () => {
     const scene = document.querySelector<HTMLElement>('[data-secret-house]')!;
     const walker = document.querySelector<HTMLImageElement>('[data-house-walker]')!;
     vi.spyOn(scene, 'getBoundingClientRect').mockReturnValue({ width: 390, left: 0 } as DOMRect);
-    vi.spyOn(walker, 'getBoundingClientRect').mockReturnValue({ left: 35.1 } as DOMRect);
+    vi.spyOn(walker, 'getBoundingClientRect').mockReturnValue({ left: 68.25 } as DOMRect);
     setupSecretHouse();
 
     vi.advanceTimersByTime(2000);
@@ -76,11 +80,11 @@ describe('secret house entry', () => {
     vi.advanceTimersByTime(1000);
     expect(scene.dataset.state).toBe('approach');
     const approachDistance = 390 * (0.58 - 0.095) - 32 - 35.1;
-    const newApproachDistance = 390 * 0.625 - 35.1;
+    const newApproachDistance = 390 * 0.61 - 68.25;
     expect(parseFloat(scene.style.getPropertyValue('--house-approach-duration'))).toBeCloseTo(
       getApproachDuration(newApproachDistance, approachDistance) / 1.5,
     );
-    const entryDistance = 390 * (0.688 - 0.625) + 32;
+    const entryDistance = 390 * (0.673 - 0.61) + 8;
     expect(parseFloat(scene.style.getPropertyValue('--house-entry-duration'))).toBeCloseTo(
       getEntryDuration(approachDistance, entryDistance) / 1.5,
     );

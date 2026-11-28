@@ -3,6 +3,7 @@ import { BREAKPOINT_PIXELS } from '~/styles/breakpoints.mjs';
 const APPROACH_DURATION_MS = 1500;
 const OPEN_DURATION_MS = 1750;
 const INSIDE_DURATION_MS = 500;
+const CLOSED_DURATION_MS = 500;
 const PHONE_SPEED_MULTIPLIER = 1.5;
 const AUTO_START_DELAY_MS = 1000;
 
@@ -20,7 +21,9 @@ export const setupSecretHouse = () => {
 
   const finishEntry = () => {
     scene.dataset.state = 'entered';
-    window.dispatchEvent(new Event('necoz:secret-house-entered'));
+    window.setTimeout(() => {
+      window.dispatchEvent(new Event('necoz:secret-house-entered'));
+    }, CLOSED_DURATION_MS);
   };
 
   const enterHouse = () => {
@@ -35,11 +38,12 @@ export const setupSecretHouse = () => {
     const walkerRect = walker.getBoundingClientRect();
     const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const isPhone = window.innerWidth <= BREAKPOINT_PIXELS.phone;
-    const entryX = sceneRect.width * (isPhone ? 0.688 : 0.76) + 2 * rem;
-    const approachX = sceneRect.width * (isPhone ? 0.625 : 0.74);
+    const entryX = sceneRect.width * (isPhone ? 0.673 : 0.76) + (isPhone ? 0.5 : 2) * rem;
+    const approachX = sceneRect.width * (isPhone ? 0.61 : 0.74);
     const approachDistance = Math.max(0, approachX - (walkerRect.left - sceneRect.left));
     const previousStopX = sceneRect.width * (isPhone ? 0.58 - 0.095 : 0.724 - 0.039) - 2 * rem;
-    const previousStartX = walkerRect.left - sceneRect.left + (isPhone ? 0 : 15 * rem);
+    const previousStartX =
+      walkerRect.left - sceneRect.left + (isPhone ? -0.085 * sceneRect.width : 15 * rem);
     const previousApproachDistance = Math.max(0, previousStopX - previousStartX);
     const entryDistance = entryX - approachX;
     const speedMultiplier = isPhone ? PHONE_SPEED_MULTIPLIER : 1;
