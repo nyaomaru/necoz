@@ -8,6 +8,7 @@ export const SECRET_FOCUS_OUT_DURATION_MS = 2000;
 export const SECRET_ENTRY_STORAGE_KEY = 'necoz-secret-entry';
 export const SECRET_ENTRY_CLOSED_VALUE = 'closed';
 export const SECRET_PAGE_PATH = '/secret/';
+export const SECRET_OFFICE_PATH = '/secret/office/';
 
 export const getSecretFocusDuration = (durationMs: number) => Math.max(0, durationMs * 0.75);
 

@@ -38,7 +38,7 @@ export const setupSecretHouse = () => {
     const walkerRect = walker.getBoundingClientRect();
     const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const isPhone = window.innerWidth <= BREAKPOINT_PIXELS.phone;
-    const entryX = sceneRect.width * (isPhone ? 0.673 : 0.76) + (isPhone ? 0.5 : 2) * rem;
+    const entryX = sceneRect.width * (isPhone ? 0.673 : 0.76) + (isPhone ? 0.25 : 2) * rem;
     const approachX = sceneRect.width * (isPhone ? 0.61 : 0.74);
     const approachDistance = Math.max(0, approachX - (walkerRect.left - sceneRect.left));
     const previousStopX = sceneRect.width * (isPhone ? 0.58 - 0.095 : 0.724 - 0.039) - 2 * rem;

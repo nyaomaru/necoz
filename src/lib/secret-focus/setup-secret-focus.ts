@@ -6,6 +6,7 @@ import {
   SECRET_FOCUS_OUT_DURATION_MS,
   SECRET_FOCUS_START_SIZE_PX,
   SECRET_LOADING_DURATION_MS,
+  SECRET_OFFICE_PATH,
   SECRET_PAGE_PATH,
   getSecretFocusDuration,
   getSecretFocusSize,
@@ -143,6 +144,10 @@ const runRoomTransition = async (overlay: HTMLElement) => {
 
   house.hidden = true;
   room.hidden = false;
+  window.history.replaceState(window.history.state, '', SECRET_OFFICE_PATH);
+  document.title = 'Office | Secret | Necoz';
+  const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (canonical) canonical.href = new URL(SECRET_OFFICE_PATH, canonical.href).href;
 
   if (!prefersReducedMotion()) {
     await nextFrame();

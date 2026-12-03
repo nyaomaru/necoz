@@ -84,7 +84,7 @@ describe('secret house entry', () => {
     expect(parseFloat(scene.style.getPropertyValue('--house-approach-duration'))).toBeCloseTo(
       getApproachDuration(newApproachDistance, approachDistance) / 1.5,
     );
-    const entryDistance = 390 * (0.673 - 0.61) + 8;
+    const entryDistance = 390 * (0.673 - 0.61) + 4;
     expect(parseFloat(scene.style.getPropertyValue('--house-entry-duration'))).toBeCloseTo(
       getEntryDuration(approachDistance, entryDistance) / 1.5,
     );
