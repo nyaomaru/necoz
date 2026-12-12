@@ -10,8 +10,8 @@ export const officeProjects = [
     iconWidth: 767,
     iconHeight: 333,
     description:
-      'Plan and move shared TypeScript types with a CLI that updates imports and validates the changes.',
-    href: 'https://type-tune-nine.vercel.app/',
+      'Move shared TypeScript types with a reviewable plan, type import updates, and tsc validation.',
+    href: 'https://github.com/necoz-oss/type-tune',
   },
   {
     slug: 'changelog-bot',
@@ -24,7 +24,7 @@ export const officeProjects = [
     iconWidth: 507,
     iconHeight: 340,
     description:
-      'Generate changelogs from Git history and release notes, with the option to open a pull request.',
+      'Generate changelogs from commits, PR titles, and release notes, with an option to open a PR.',
     href: 'https://github.com/necoz-oss/changelog-bot',
   },
   {
@@ -37,7 +37,7 @@ export const officeProjects = [
     iconWidth: 414,
     iconHeight: 356,
     description:
-      'Compose small runtime checks into reusable TypeScript type guards with this dependency-free toolkit.',
-    href: 'https://is-kit.dev/',
+      'Combine small runtime checks into reusable TypeScript type guards that preserve type narrowing.',
+    href: 'https://github.com/necoz-oss/is-kit',
   },
 ];
