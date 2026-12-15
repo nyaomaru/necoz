@@ -34,16 +34,14 @@ export const officeProjects: OfficeProject[] = [
   },
   {
     slug: 'rocket-launch-pad',
-    name: 'Run Away From Work',
+    name: 'Rocket Launch Pad',
     width: 1315,
     height: 335,
     animated: false,
     desktop: { left: '45.23%', bottom: 21.01 },
     phone: { left: '36%', bottom: 26 },
     zIndex: 2,
-    description:
-      'Take a quick break at the desk and jump through the tiny Run Away From Work browser game.',
-    href: 'https://nyaomaru-portfolio.vercel.app/game',
+    description: 'Developing a rocket to go into space.',
     iconWidth: 1315,
     iconHeight: 335,
   },
@@ -115,20 +113,20 @@ export const officeProjects: OfficeProject[] = [
   },
   {
     slug: 'nyaomaru',
-    name: 'Nyaomaru Portfolio',
+    name: 'Run Away From Work',
     width: 850,
     height: 1075,
     desktop: { left: '69%', bottom: 7.02 },
     phone: { left: '62%', bottom: 8 },
     zIndex: 5,
     description:
-      'Browse the personal portfolio for projects, writing, and experiments from behind the desk.',
-    href: 'https://github.com/nyaomaru/nyaomaru-portfolio',
+      'Take a quick break at the desk and jump through the tiny Run Away From Work browser game.',
+    href: 'https://nyaomaru-portfolio.vercel.app/game',
     iconWidth: 850,
     iconHeight: 1075,
   },
 ];
 
 export const interactiveOfficeProjects = officeProjects.filter(
-  (project) => project.interactive !== false && project.description && project.href,
+  (project) => project.interactive !== false && project.description,
 );
