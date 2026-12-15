@@ -16,8 +16,6 @@ export type OfficeProject = {
   iconHeight?: number;
   /** Footer / dialog icon path. Defaults to secret-office-${slug}-icon.png. */
   iconSrc?: string;
-  /** Desktop footer preview layout. Default dialogue. */
-  preview?: 'dialogue' | 'game';
   zIndex?: number;
 };
 
@@ -129,7 +127,6 @@ export const officeProjects: OfficeProject[] = [
     iconSrc: '/assets/icons/nyaomaru_game.png',
     iconWidth: 2636,
     iconHeight: 1776,
-    preview: 'game',
   },
 ];
 
