@@ -14,6 +14,10 @@ export type OfficeProject = {
   href?: string;
   iconWidth?: number;
   iconHeight?: number;
+  /** Footer / dialog icon path. Defaults to secret-office-${slug}-icon.png. */
+  iconSrc?: string;
+  /** Desktop footer preview layout. Default dialogue. */
+  preview?: 'dialogue' | 'game';
   zIndex?: number;
 };
 
@@ -52,9 +56,9 @@ export const officeProjects: OfficeProject[] = [
     height: 855,
     animated: false,
     interactive: false,
-    desktop: { left: '79.57%', bottom: 2 },
-    phone: { left: '70%', bottom: 8 },
-    zIndex: 2,
+    desktop: { left: '79.57%', bottom: 16 },
+    phone: { left: '72%', bottom: 18 },
+    zIndex: 1,
   },
   {
     slug: 'type-tune',
@@ -122,8 +126,10 @@ export const officeProjects: OfficeProject[] = [
     description:
       'Take a quick break at the desk and jump through the tiny Run Away From Work browser game.',
     href: 'https://nyaomaru-portfolio.vercel.app/game',
-    iconWidth: 850,
-    iconHeight: 1075,
+    iconSrc: '/assets/icons/nyaomaru_game.png',
+    iconWidth: 2636,
+    iconHeight: 1776,
+    preview: 'game',
   },
 ];
 
