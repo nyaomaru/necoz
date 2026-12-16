@@ -65,7 +65,7 @@ export const officeProjects: OfficeProject[] = [
     height: 810,
     hoverLift: 20,
     desktop: { left: 'calc(2% + 2rem)', bottom: 6 },
-    phone: { left: '1.1%', bottom: 1.3 },
+    phone: { left: '-5%', bottom: 1.3 },
     zIndex: 3,
     iconWidth: 767,
     iconHeight: 333,
@@ -119,7 +119,7 @@ export const officeProjects: OfficeProject[] = [
     width: 850,
     height: 1075,
     desktop: { left: '69%', bottom: 7.02 },
-    phone: { left: '59.7%', bottom: 6 },
+    phone: { left: '68%', bottom: 6 },
     zIndex: 5,
     description:
       'Take a quick break at the desk and jump through the tiny Run Away From Work browser game.',
