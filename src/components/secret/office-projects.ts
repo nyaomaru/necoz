@@ -66,7 +66,7 @@ export const officeProjects: OfficeProject[] = [
     hoverLift: 20,
     desktop: { left: 'calc(2% + 2rem)', bottom: 6 },
     phone: { left: '-9%', bottom: 0 },
-    zIndex: 3,
+    zIndex: 5,
     iconWidth: 767,
     iconHeight: 333,
     description:
