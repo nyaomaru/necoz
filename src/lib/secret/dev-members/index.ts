@@ -19,6 +19,7 @@ export { placeLoungeMember } from '~/lib/secret/dev-members/placement';
 export {
   BEAN_CAT_BOUNDS,
   BEAN_CAT_TIMING,
+  beanCatZIndex,
   startBeanCatWander,
 } from '~/lib/secret/dev-members/bean-cat-wander';
 export {

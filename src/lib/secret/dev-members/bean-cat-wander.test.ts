@@ -4,6 +4,7 @@ import {
   BEAN_CAT_BOUNDS,
   BEAN_CAT_STEP_PERCENT,
   BEAN_CAT_TIMING,
+  beanCatZIndex,
   clampBeanCatTarget,
   isInsideBeanCatBounds,
   nextBeanCatDurations,
@@ -47,6 +48,17 @@ describe('bean-cat wander', () => {
       left: BEAN_CAT_BOUNDS.leftMin,
       bottom: BEAN_CAT_BOUNDS.bottomMax,
     });
+  });
+
+  it('gives lower floor positions a higher z-index so front cats paint over back cats', () => {
+    const front = beanCatZIndex(BEAN_CAT_BOUNDS.bottomMin);
+    const back = beanCatZIndex(BEAN_CAT_BOUNDS.bottomMax);
+    const mid = beanCatZIndex((BEAN_CAT_BOUNDS.bottomMin + BEAN_CAT_BOUNDS.bottomMax) / 2);
+
+    expect(front).toBeGreaterThan(mid);
+    expect(mid).toBeGreaterThan(back);
+    expect(back).toBeGreaterThan(0);
+    expect(front).toBeLessThan(5000);
   });
 
   it('picks move/wait durations independently within the random ranges', () => {

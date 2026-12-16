@@ -40,6 +40,15 @@ export function clampBeanCatTarget(target: BeanCatTarget): BeanCatTarget {
   };
 }
 
+/**
+ * Depth sort: lower on the floor (smaller bottom %) paints in front.
+ * Kept below the egg cluster z-index (see SecretLoungeMembers styles).
+ */
+export function beanCatZIndex(bottom: number): number {
+  const clamped = clamp(bottom, BEAN_CAT_BOUNDS.bottomMin, BEAN_CAT_BOUNDS.bottomMax);
+  return Math.round((BEAN_CAT_BOUNDS.bottomMax - clamped) * 100) + 1;
+}
+
 /** Next hop: fixed distance, random direction, always stays inside the room. */
 export function nextBeanCatStep(
   current: BeanCatTarget,
@@ -105,21 +114,33 @@ export function startBeanCatWander(elements: Iterable<HTMLElement>): () => void 
 function wanderStep(element: HTMLElement, signal: AbortSignal): void {
   if (signal.aborted) return;
 
-  const target = nextBeanCatStep(readBeanCatPosition(element));
+  const current = readBeanCatPosition(element);
+  const target = nextBeanCatStep(current);
   const { moveMs, waitMs } = nextBeanCatDurations();
 
+  // While walking, use the front-most point of the hop so overlaps read correctly mid-move.
+  applyBeanCatPose(element, target, Math.min(current.bottom, target.bottom));
   element.style.transition = `left ${moveMs}ms cubic-bezier(0.4, 0.05, 0.6, 0.95), bottom ${moveMs}ms cubic-bezier(0.4, 0.05, 0.6, 0.95)`;
-  element.style.left = `${target.left.toFixed(2)}%`;
-  element.style.bottom = `${target.bottom.toFixed(2)}%`;
 
+  schedule(
+    signal,
+    () => {
+      element.style.zIndex = String(beanCatZIndex(target.bottom));
+    },
+    moveMs,
+  );
   schedule(signal, () => wanderStep(element, signal), moveMs + waitMs);
 }
 
 function pinCurrentPlacement(element: HTMLElement): void {
-  const left = element.style.getPropertyValue('--member-left').trim();
-  const bottom = element.style.getPropertyValue('--member-bottom').trim();
-  if (left) element.style.left = left;
-  if (bottom) element.style.bottom = bottom;
+  const position = readBeanCatPosition(element);
+  applyBeanCatPose(element, position, position.bottom);
+}
+
+function applyBeanCatPose(element: HTMLElement, target: BeanCatTarget, depthBottom: number): void {
+  element.style.left = `${target.left.toFixed(2)}%`;
+  element.style.bottom = `${target.bottom.toFixed(2)}%`;
+  element.style.zIndex = String(beanCatZIndex(depthBottom));
 }
 
 function stepTowardCenter(origin: BeanCatTarget): BeanCatTarget {
