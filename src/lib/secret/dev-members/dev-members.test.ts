@@ -1,0 +1,118 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  assertValidDevMembers,
+  getDevMemberById,
+  getDevMembers,
+  getLoungeDevMembers,
+  isDevProfileUrl,
+  isMemberMode,
+  pickVariantIndex,
+  resolveMemberVisual,
+} from '~/lib/secret/dev-members';
+
+describe('dev members dataset', () => {
+  it('loads and validates every member from the JSON source of truth', () => {
+    const members = getDevMembers();
+    expect(members.length).toBeGreaterThan(0);
+    expect(assertValidDevMembers(members)).toEqual(members);
+  });
+
+  it('keeps member ids unique', () => {
+    const ids = getDevMembers().map((member) => member.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('only allows supported modes', () => {
+    expect(isMemberMode(1)).toBe(true);
+    expect(isMemberMode(6)).toBe(true);
+    expect(isMemberMode(0)).toBe(false);
+    expect(isMemberMode(7)).toBe(false);
+
+    for (const member of getDevMembers()) {
+      expect(isMemberMode(member.mode)).toBe(true);
+    }
+  });
+
+  it('requires DEV profile URLs', () => {
+    expect(isDevProfileUrl('https://dev.to/nyaomaru')).toBe(true);
+    expect(isDevProfileUrl('https://dev.to/aditya_sorathiya_069252f4')).toBe(true);
+    expect(isDevProfileUrl('https://example.com/nyaomaru')).toBe(false);
+    expect(isDevProfileUrl('https://dev.to/')).toBe(false);
+
+    for (const member of getDevMembers()) {
+      expect(isDevProfileUrl(member.link)).toBe(true);
+    }
+  });
+
+  it('looks up members by stable id', () => {
+    const nyaomaru = getDevMemberById('nyaomaru');
+    expect(nyaomaru?.name).toBe('nyaomaru');
+    expect(nyaomaru?.note).toBe('Small. Simple. Useful.');
+    expect(nyaomaru?.link).toBe('https://dev.to/nyaomaru');
+    expect(getDevMemberById('missing-member')).toBeUndefined();
+  });
+
+  it('preserves unicode display names', () => {
+    const member = getDevMemberById('johnnylemonny');
+    expect(member?.name).toBe('𝗝𝗼𝗵𝗻');
+  });
+});
+
+describe('dev member visuals', () => {
+  it('maps mode 1 to the egg gif and pause frame', () => {
+    const visual = resolveMemberVisual({ id: 'leob', mode: 1 });
+    expect(visual?.kind).toBe('animated');
+    expect(visual?.src).toBe('/assets/icons/cats/egg_gif.gif');
+    expect(visual?.pauseSrc).toBe('/assets/icons/cats/egg_pause.png');
+    expect(visual?.iconSrc).toBe('/assets/icons/cats/egg_pause.png');
+  });
+
+  it('assigns bean-cat variants deterministically for mode 2', () => {
+    const first = resolveMemberVisual({ id: 'pjdeveloper896', mode: 2 });
+    const again = resolveMemberVisual({ id: 'pjdeveloper896', mode: 2 });
+    expect(first).toEqual(again);
+    expect(first?.kind).toBe('static');
+    expect(first?.src).toMatch(/\/assets\/icons\/cats\/bean-cat_0[1-4]\.png$/);
+
+    const indexes = new Set(
+      ['pjdeveloper896', 'mestonecold', 'gtref', 'akhourianmolkumar', 'glnurltn'].map((id) =>
+        pickVariantIndex(id, 4),
+      ),
+    );
+    expect(indexes.size).toBeGreaterThan(1);
+  });
+
+  it('allows multiple members to share a mode with distinct identities', () => {
+    const mode2 = getDevMembers().filter((member) => member.mode === 2);
+    expect(mode2.length).toBeGreaterThan(1);
+    expect(new Set(mode2.map((member) => member.id)).size).toBe(mode2.length);
+
+    const visuals = mode2.map((member) => resolveMemberVisual(member)?.src);
+    expect(visuals.every(Boolean)).toBe(true);
+  });
+
+  it('returns null for modes without a visual mapping yet', () => {
+    expect(resolveMemberVisual({ id: 'nyaomaru', mode: 4 })).toBeNull();
+    expect(resolveMemberVisual({ id: 'johnnylemonny', mode: 6 })).toBeNull();
+  });
+
+  it('only places members with visuals in the lounge roster', () => {
+    const lounge = getLoungeDevMembers();
+    expect(lounge.length).toBeGreaterThan(0);
+    expect(lounge.every((member) => member.visual && member.placement)).toBe(true);
+    expect(lounge.some((member) => member.mode >= 3)).toBe(false);
+
+    const nyaomaru = lounge.find((member) => member.id === 'nyaomaru');
+    expect(nyaomaru).toBeUndefined();
+  });
+
+  it('keeps message-box fields available for placed members', () => {
+    const member = getLoungeDevMembers()[0];
+    expect(member).toBeDefined();
+    expect(member!.name.length).toBeGreaterThan(0);
+    expect(member!.note.length).toBeGreaterThan(0);
+    expect(member!.link.startsWith('https://dev.to/')).toBe(true);
+    expect(member!.visual.iconSrc.startsWith('/assets/icons/cats/')).toBe(true);
+  });
+});
