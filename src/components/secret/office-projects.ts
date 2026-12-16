@@ -124,7 +124,7 @@ export const officeProjects: OfficeProject[] = [
     description:
       'Take a quick break at the desk and jump through the tiny Run Away From Work browser game.',
     href: 'https://nyaomaru-portfolio.vercel.app/game',
-    iconSrc: '/assets/icons/nyaomaru_game.png',
+    iconSrc: '/assets/icons/secret-office-nyaomaru-game.png',
     iconWidth: 2636,
     iconHeight: 1776,
   },
