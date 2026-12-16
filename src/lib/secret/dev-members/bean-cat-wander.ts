@@ -6,16 +6,16 @@ export const BEAN_CAT_BOUNDS = {
   bottomMax: 40,
 } as const;
 
-/** Fixed hop length (% of the scene). Direction is chosen at random. */
-export const BEAN_CAT_STEP_PERCENT = 3;
+/** Fixed walk step (% of the scene). Direction is chosen at random. */
+export const BEAN_CAT_STEP_PERCENT = 1.5;
 
-/** Move for ~3s, then idle ~2s before the next hop. */
+/** Slow walk for ~5s, then idle ~3s before the next step. */
 export const BEAN_CAT_TIMING = {
-  moveMs: 3000,
-  waitMs: 2000,
-  moveJitterMs: 500,
-  waitJitterMs: 400,
-  startStaggerMs: 2400,
+  moveMs: 5000,
+  waitMs: 3000,
+  moveJitterMs: 400,
+  waitJitterMs: 300,
+  startStaggerMs: 2800,
 } as const;
 
 export type BeanCatTarget = {
@@ -107,7 +107,7 @@ function wanderStep(element: HTMLElement, signal: AbortSignal): void {
   const target = nextBeanCatStep(readBeanCatPosition(element));
   const { moveMs, waitMs } = nextBeanCatDurations();
 
-  element.style.transition = `left ${moveMs}ms ease-in-out, bottom ${moveMs}ms ease-in-out`;
+  element.style.transition = `left ${moveMs}ms cubic-bezier(0.4, 0.05, 0.6, 0.95), bottom ${moveMs}ms cubic-bezier(0.4, 0.05, 0.6, 0.95)`;
   element.style.left = `${target.left.toFixed(2)}%`;
   element.style.bottom = `${target.bottom.toFixed(2)}%`;
 

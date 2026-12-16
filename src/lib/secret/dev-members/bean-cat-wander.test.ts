@@ -49,7 +49,7 @@ describe('bean-cat wander', () => {
     });
   });
 
-  it('keeps move/wait durations around 3s / 2s', () => {
+  it('keeps move/wait durations around 5s / 3s', () => {
     const mid = () => 0.5;
     expect(nextBeanCatDurations(mid)).toEqual({
       moveMs: BEAN_CAT_TIMING.moveMs,
