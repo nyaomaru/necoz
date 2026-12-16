@@ -1,9 +1,8 @@
+import { BEAN_CAT_BOUNDS } from '~/lib/secret/dev-members/bean-cat-wander';
 import type { LoungeMemberPlacement } from '~/lib/secret/dev-members/types';
 
 const COLS = 6;
-const LEFT_MIN = 8;
-const LEFT_SPAN = 48;
-const BOTTOM_MIN = 8;
+const LEFT_SPAN = BEAN_CAT_BOUNDS.leftMax - BEAN_CAT_BOUNDS.leftMin;
 const ROW_STEP = 9;
 
 /** Deterministic lounge floor placement for non-egg members (e.g. mode 2 bean-cats). */
@@ -12,12 +11,12 @@ export function placeLoungeMember(id: string, index: number): LoungeMemberPlacem
   const row = Math.floor(index / COLS);
   const jitterX = ((hashByte(id, 0) % 21) - 10) / 10;
   const jitterY = ((hashByte(id, 1) % 17) - 8) / 10;
-  const left = LEFT_MIN + (col / Math.max(COLS - 1, 1)) * LEFT_SPAN + jitterX;
-  const bottom = BOTTOM_MIN + row * ROW_STEP + jitterY;
+  const left = BEAN_CAT_BOUNDS.leftMin + (col / Math.max(COLS - 1, 1)) * LEFT_SPAN + jitterX;
+  const bottom = BEAN_CAT_BOUNDS.bottomMin + row * ROW_STEP + jitterY;
 
   return {
-    left: `${clamp(left, 4, 70).toFixed(2)}%`,
-    bottom: Number(clamp(bottom, 4, 42).toFixed(2)),
+    left: `${clamp(left, BEAN_CAT_BOUNDS.leftMin, BEAN_CAT_BOUNDS.leftMax).toFixed(2)}%`,
+    bottom: Number(clamp(bottom, BEAN_CAT_BOUNDS.bottomMin, BEAN_CAT_BOUNDS.bottomMax).toFixed(2)),
   };
 }
 

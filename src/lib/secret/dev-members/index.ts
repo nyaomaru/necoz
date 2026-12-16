@@ -17,6 +17,11 @@ export type {
 export { resolveMemberVisual, pickVariantIndex } from '~/lib/secret/dev-members/visuals';
 export { placeLoungeMember } from '~/lib/secret/dev-members/placement';
 export {
+  BEAN_CAT_BOUNDS,
+  BEAN_CAT_TIMING,
+  startBeanCatWander,
+} from '~/lib/secret/dev-members/bean-cat-wander';
+export {
   assertValidDevMembers,
   isDevMember,
   isDevProfileUrl,
