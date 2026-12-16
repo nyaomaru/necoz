@@ -107,6 +107,12 @@ describe('dev member visuals', () => {
     expect(nyaomaru).toBeUndefined();
   });
 
+  it('keeps mode-1 eggs available for the bottom-right cluster', () => {
+    const eggs = getLoungeDevMembers().filter((member) => member.mode === 1);
+    expect(eggs.length).toBeGreaterThan(1);
+    expect(eggs.every((member) => member.visual.kind === 'animated')).toBe(true);
+  });
+
   it('keeps message-box fields available for placed members', () => {
     const member = getLoungeDevMembers()[0];
     expect(member).toBeDefined();

@@ -42,14 +42,20 @@ export function getDevMemberById(id: string): DevMember | undefined {
 /** Members that currently have a Mode → visual mapping (placed in the lounge). */
 export function getLoungeDevMembers(): readonly LoungeDevMember[] {
   const placed: LoungeDevMember[] = [];
+  let beanIndex = 0;
 
   for (const member of members) {
     const visual = resolveMemberVisual(member);
     if (!visual) continue;
+
+    // Mode 1 eggs use a CSS cluster in the lounge; keep a stub placement for typing.
+    const placement =
+      member.mode === 1 ? { left: '0%', bottom: 0 } : placeLoungeMember(member.id, beanIndex++);
+
     placed.push({
       ...member,
       visual,
-      placement: placeLoungeMember(member.id, placed.length),
+      placement,
     });
   }
 

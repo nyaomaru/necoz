@@ -1,12 +1,12 @@
 import type { LoungeMemberPlacement } from '~/lib/secret/dev-members/types';
 
-const COLS = 8;
-const LEFT_MIN = 10;
-const LEFT_SPAN = 72;
-const BOTTOM_MIN = 6;
-const ROW_STEP = 7;
+const COLS = 6;
+const LEFT_MIN = 8;
+const LEFT_SPAN = 48;
+const BOTTOM_MIN = 8;
+const ROW_STEP = 9;
 
-/** Deterministic lounge floor placement for members that have visuals. */
+/** Deterministic lounge floor placement for non-egg members (e.g. mode 2 bean-cats). */
 export function placeLoungeMember(id: string, index: number): LoungeMemberPlacement {
   const col = index % COLS;
   const row = Math.floor(index / COLS);
@@ -16,8 +16,8 @@ export function placeLoungeMember(id: string, index: number): LoungeMemberPlacem
   const bottom = BOTTOM_MIN + row * ROW_STEP + jitterY;
 
   return {
-    left: `${clamp(left, 4, 88).toFixed(2)}%`,
-    bottom: Number(clamp(bottom, 4, 48).toFixed(2)),
+    left: `${clamp(left, 4, 70).toFixed(2)}%`,
+    bottom: Number(clamp(bottom, 4, 42).toFixed(2)),
   };
 }
 
