@@ -43,7 +43,7 @@ export const officeProjects: OfficeProject[] = [
     desktop: { left: '45.23%', bottom: 21.01 },
     phone: { left: '36%', bottom: 26 },
     zIndex: 2,
-    description: 'Developing a rocket to go into space.',
+    description: '🚧 Developing a rocket to go into space 🚧',
     iconWidth: 1315,
     iconHeight: 335,
   },
