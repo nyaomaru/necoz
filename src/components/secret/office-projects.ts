@@ -111,7 +111,7 @@ export const officeProjects: OfficeProject[] = [
     interactive: false,
     desktop: { left: '41.5%', bottom: 6.4 },
     phone: { left: '24.2%', bottom: 7.6 },
-    zIndex: 4,
+    zIndex: 0,
   },
   {
     slug: 'nyaomaru',
