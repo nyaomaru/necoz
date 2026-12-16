@@ -9,13 +9,14 @@ export const BEAN_CAT_BOUNDS = {
 /** Fixed walk step (% of the scene). Direction is chosen at random. */
 export const BEAN_CAT_STEP_PERCENT = 1.5;
 
-/** Slow walk for ~5s, then idle ~3s before the next step. */
+/** Slow walk around 5s, then idle around 3s — ranges are per-cat / per-step random. */
 export const BEAN_CAT_TIMING = {
-  moveMs: 5000,
-  waitMs: 3000,
-  moveJitterMs: 400,
-  waitJitterMs: 300,
-  startStaggerMs: 2800,
+  moveMsMin: 4000,
+  moveMsMax: 6500,
+  waitMsMin: 2000,
+  waitMsMax: 4500,
+  /** Spread first steps across roughly one full walk+idle cycle. */
+  startStaggerMs: 9000,
 } as const;
 
 export type BeanCatTarget = {
@@ -63,8 +64,8 @@ export function nextBeanCatDurations(random: () => number = Math.random): {
   waitMs: number;
 } {
   return {
-    moveMs: jitter(BEAN_CAT_TIMING.moveMs, BEAN_CAT_TIMING.moveJitterMs, random),
-    waitMs: jitter(BEAN_CAT_TIMING.waitMs, BEAN_CAT_TIMING.waitJitterMs, random),
+    moveMs: lerp(BEAN_CAT_TIMING.moveMsMin, BEAN_CAT_TIMING.moveMsMax, random()),
+    waitMs: lerp(BEAN_CAT_TIMING.waitMsMin, BEAN_CAT_TIMING.waitMsMax, random()),
   };
 }
 
@@ -154,8 +155,8 @@ function parsePercent(value: string | null | undefined): number | undefined {
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
-function jitter(base: number, amount: number, random: () => number): number {
-  return Math.max(0, base + (random() * 2 - 1) * amount);
+function lerp(min: number, max: number, t: number): number {
+  return min + (max - min) * t;
 }
 
 function clamp(value: number, min: number, max: number): number {

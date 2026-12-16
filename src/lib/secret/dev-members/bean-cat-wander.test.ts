@@ -49,19 +49,18 @@ describe('bean-cat wander', () => {
     });
   });
 
-  it('keeps move/wait durations around 5s / 3s', () => {
-    const mid = () => 0.5;
-    expect(nextBeanCatDurations(mid)).toEqual({
-      moveMs: BEAN_CAT_TIMING.moveMs,
-      waitMs: BEAN_CAT_TIMING.waitMs,
+  it('picks move/wait durations independently within the random ranges', () => {
+    expect(nextBeanCatDurations(() => 0)).toEqual({
+      moveMs: BEAN_CAT_TIMING.moveMsMin,
+      waitMs: BEAN_CAT_TIMING.waitMsMin,
     });
-
-    const high = () => 1;
-    const low = () => 0;
-    const long = nextBeanCatDurations(high);
-    const short = nextBeanCatDurations(low);
-
-    expect(long.moveMs).toBeCloseTo(BEAN_CAT_TIMING.moveMs + BEAN_CAT_TIMING.moveJitterMs);
-    expect(short.waitMs).toBeCloseTo(BEAN_CAT_TIMING.waitMs - BEAN_CAT_TIMING.waitJitterMs);
+    expect(nextBeanCatDurations(() => 1)).toEqual({
+      moveMs: BEAN_CAT_TIMING.moveMsMax,
+      waitMs: BEAN_CAT_TIMING.waitMsMax,
+    });
+    expect(nextBeanCatDurations(() => 0.5)).toEqual({
+      moveMs: (BEAN_CAT_TIMING.moveMsMin + BEAN_CAT_TIMING.moveMsMax) / 2,
+      waitMs: (BEAN_CAT_TIMING.waitMsMin + BEAN_CAT_TIMING.waitMsMax) / 2,
+    });
   });
 });
