@@ -80,7 +80,7 @@ export const officeProjects: OfficeProject[] = [
     height: 540,
     hoverLift: 15,
     desktop: { left: '26%', bottom: 22 },
-    phone: { left: '26%', bottom: 21 },
+    phone: { left: '26%', bottom: 26 },
     zIndex: 5,
     iconWidth: 507,
     iconHeight: 340,
