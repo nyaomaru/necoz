@@ -1,3 +1,5 @@
+import { loungeFloorZIndex } from '~/lib/secret/dev-members/lounge-floor';
+
 /** Floor area bean-cats may wander within (percent of the lounge scene). */
 export const BEAN_CAT_BOUNDS = {
   leftMin: 4,
@@ -40,13 +42,9 @@ export function clampBeanCatTarget(target: BeanCatTarget): BeanCatTarget {
   };
 }
 
-/**
- * Depth sort: lower on the floor (smaller bottom %) paints in front.
- * Kept below the egg cluster z-index (see SecretLoungeMembers styles).
- */
+/** Depth sort shared with eggs — lower on the floor paints in front. */
 export function beanCatZIndex(bottom: number): number {
-  const clamped = clamp(bottom, BEAN_CAT_BOUNDS.bottomMin, BEAN_CAT_BOUNDS.bottomMax);
-  return Math.round((BEAN_CAT_BOUNDS.bottomMax - clamped) * 100) + 1;
+  return loungeFloorZIndex(bottom);
 }
 
 /** Next hop: fixed distance, random direction, always stays inside the room. */

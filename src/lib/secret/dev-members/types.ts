@@ -26,4 +26,8 @@ export type MemberVisual = {
 export type LoungeMemberPlacement = {
   left: string;
   bottom: number;
+  /** Perspective scale (1 = front). */
+  scale?: number;
+  /** Depth sort; lower bottom → higher z when set. */
+  zIndex?: number;
 };

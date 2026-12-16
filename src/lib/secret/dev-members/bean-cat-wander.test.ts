@@ -58,7 +58,6 @@ describe('bean-cat wander', () => {
     expect(front).toBeGreaterThan(mid);
     expect(mid).toBeGreaterThan(back);
     expect(back).toBeGreaterThan(0);
-    expect(front).toBeLessThan(5000);
   });
 
   it('picks move/wait durations independently within the random ranges', () => {

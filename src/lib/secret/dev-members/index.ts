@@ -1,4 +1,5 @@
 import rawMembers from '~/lib/secret/dev-members/dev-members.json';
+import { placeLoungeEggs } from '~/lib/secret/dev-members/egg-placement';
 import { placeLoungeMember } from '~/lib/secret/dev-members/placement';
 import type {
   DevMember,
@@ -16,6 +17,8 @@ export type {
 } from '~/lib/secret/dev-members/types';
 export { resolveMemberVisual, pickVariantIndex } from '~/lib/secret/dev-members/visuals';
 export { placeLoungeMember } from '~/lib/secret/dev-members/placement';
+export { placeLoungeEggs, placeLoungeEgg, EGG_FLOOR } from '~/lib/secret/dev-members/egg-placement';
+export { loungeFloorZIndex, LOUNGE_FLOOR_DEPTH } from '~/lib/secret/dev-members/lounge-floor';
 export {
   BEAN_CAT_BOUNDS,
   BEAN_CAT_TIMING,
@@ -47,16 +50,22 @@ export function getDevMemberById(id: string): DevMember | undefined {
 
 /** Members that currently have a Mode → visual mapping (placed in the lounge). */
 export function getLoungeDevMembers(): readonly LoungeDevMember[] {
+  const visualMembers = members.filter((member) => resolveMemberVisual(member));
+  const eggIds = visualMembers.filter((member) => member.mode === 1).map((member) => member.id);
+  const eggPlacements = placeLoungeEggs(eggIds);
+  const eggPlacementById = new Map(eggIds.map((id, index) => [id, eggPlacements[index]!]));
+
   const placed: LoungeDevMember[] = [];
   let beanIndex = 0;
 
-  for (const member of members) {
+  for (const member of visualMembers) {
     const visual = resolveMemberVisual(member);
     if (!visual) continue;
 
-    // Mode 1 eggs use a CSS cluster in the lounge; keep a stub placement for typing.
     const placement =
-      member.mode === 1 ? { left: '0%', bottom: 0 } : placeLoungeMember(member.id, beanIndex++);
+      member.mode === 1
+        ? (eggPlacementById.get(member.id) ?? { left: '50%', bottom: 8 })
+        : placeLoungeMember(member.id, beanIndex++);
 
     placed.push({
       ...member,

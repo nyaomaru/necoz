@@ -107,10 +107,18 @@ describe('dev member visuals', () => {
     expect(nyaomaru).toBeUndefined();
   });
 
-  it('keeps mode-1 eggs available for the bottom-right cluster', () => {
+  it('places mode-1 eggs on the floor with perspective scale and depth z-index', () => {
     const eggs = getLoungeDevMembers().filter((member) => member.mode === 1);
     expect(eggs.length).toBeGreaterThan(1);
     expect(eggs.every((member) => member.visual.kind === 'animated')).toBe(true);
+    expect(eggs.every((member) => member.placement.scale && member.placement.scale <= 1)).toBe(
+      true,
+    );
+    expect(eggs.every((member) => (member.placement.zIndex ?? 0) > 0)).toBe(true);
+
+    const front = eggs.reduce((a, b) => (a.placement.bottom <= b.placement.bottom ? a : b));
+    const back = eggs.reduce((a, b) => (a.placement.bottom >= b.placement.bottom ? a : b));
+    expect(front.placement.zIndex!).toBeGreaterThan(back.placement.zIndex!);
   });
 
   it('keeps message-box fields available for placed members', () => {
