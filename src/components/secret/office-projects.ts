@@ -4,8 +4,8 @@ export type OfficeProject = {
   width: number;
   height: number;
   hoverLift?: number;
-  desktop: { left: string; bottom: number };
-  phone: { left: string; bottom: number };
+  desktop: { left: string; bottom: number | string };
+  phone: { left: string; bottom: number | string };
   /** When false, render a static PNG with no pause swap. Default true. */
   animated?: boolean;
   /** When false, place the asset only — no preview, dialog, or link. Default true. */
@@ -55,7 +55,7 @@ export const officeProjects: OfficeProject[] = [
     animated: false,
     interactive: false,
     desktop: { left: '76.49%', bottom: 28.12 },
-    phone: { left: '60.8%', bottom: 27.7 },
+    phone: { left: '60.8%', bottom: 'calc(27.7% + 2rem)' },
     zIndex: 1,
   },
   {
