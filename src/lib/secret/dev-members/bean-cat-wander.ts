@@ -6,6 +6,9 @@ export const BEAN_CAT_BOUNDS = {
   bottomMax: 40,
 } as const;
 
+/** Fixed hop length (% of the scene). Direction is chosen at random. */
+export const BEAN_CAT_STEP_PERCENT = 3;
+
 /** Move for ~3s, then idle ~2s before the next hop. */
 export const BEAN_CAT_TIMING = {
   moveMs: 3000,
@@ -20,6 +23,15 @@ export type BeanCatTarget = {
   bottom: number;
 };
 
+export function isInsideBeanCatBounds(target: BeanCatTarget): boolean {
+  return (
+    target.left >= BEAN_CAT_BOUNDS.leftMin &&
+    target.left <= BEAN_CAT_BOUNDS.leftMax &&
+    target.bottom >= BEAN_CAT_BOUNDS.bottomMin &&
+    target.bottom <= BEAN_CAT_BOUNDS.bottomMax
+  );
+}
+
 export function clampBeanCatTarget(target: BeanCatTarget): BeanCatTarget {
   return {
     left: clamp(target.left, BEAN_CAT_BOUNDS.leftMin, BEAN_CAT_BOUNDS.leftMax),
@@ -27,11 +39,23 @@ export function clampBeanCatTarget(target: BeanCatTarget): BeanCatTarget {
   };
 }
 
-export function pickBeanCatTarget(random: () => number = Math.random): BeanCatTarget {
-  return clampBeanCatTarget({
-    left: lerp(BEAN_CAT_BOUNDS.leftMin, BEAN_CAT_BOUNDS.leftMax, random()),
-    bottom: lerp(BEAN_CAT_BOUNDS.bottomMin, BEAN_CAT_BOUNDS.bottomMax, random()),
-  });
+/** Next hop: fixed distance, random direction, always stays inside the room. */
+export function nextBeanCatStep(
+  current: BeanCatTarget,
+  random: () => number = Math.random,
+): BeanCatTarget {
+  const origin = clampBeanCatTarget(current);
+
+  for (let attempt = 0; attempt < 16; attempt += 1) {
+    const angle = random() * Math.PI * 2;
+    const candidate = {
+      left: origin.left + Math.cos(angle) * BEAN_CAT_STEP_PERCENT,
+      bottom: origin.bottom + Math.sin(angle) * BEAN_CAT_STEP_PERCENT,
+    };
+    if (isInsideBeanCatBounds(candidate)) return candidate;
+  }
+
+  return stepTowardCenter(origin);
 }
 
 export function nextBeanCatDurations(random: () => number = Math.random): {
@@ -42,6 +66,19 @@ export function nextBeanCatDurations(random: () => number = Math.random): {
     moveMs: jitter(BEAN_CAT_TIMING.moveMs, BEAN_CAT_TIMING.moveJitterMs, random),
     waitMs: jitter(BEAN_CAT_TIMING.waitMs, BEAN_CAT_TIMING.waitJitterMs, random),
   };
+}
+
+export function readBeanCatPosition(element: HTMLElement): BeanCatTarget {
+  const left =
+    parsePercent(element.style.left) ??
+    parsePercent(element.style.getPropertyValue('--member-left')) ??
+    (BEAN_CAT_BOUNDS.leftMin + BEAN_CAT_BOUNDS.leftMax) / 2;
+  const bottom =
+    parsePercent(element.style.bottom) ??
+    parsePercent(element.style.getPropertyValue('--member-bottom')) ??
+    (BEAN_CAT_BOUNDS.bottomMin + BEAN_CAT_BOUNDS.bottomMax) / 2;
+
+  return clampBeanCatTarget({ left, bottom });
 }
 
 /** Start independent wander loops for each bean-cat element. Returns a cleanup. */
@@ -67,7 +104,7 @@ export function startBeanCatWander(elements: Iterable<HTMLElement>): () => void 
 function wanderStep(element: HTMLElement, signal: AbortSignal): void {
   if (signal.aborted) return;
 
-  const target = pickBeanCatTarget();
+  const target = nextBeanCatStep(readBeanCatPosition(element));
   const { moveMs, waitMs } = nextBeanCatDurations();
 
   element.style.transition = `left ${moveMs}ms ease-in-out, bottom ${moveMs}ms ease-in-out`;
@@ -84,6 +121,21 @@ function pinCurrentPlacement(element: HTMLElement): void {
   if (bottom) element.style.bottom = bottom;
 }
 
+function stepTowardCenter(origin: BeanCatTarget): BeanCatTarget {
+  const center = {
+    left: (BEAN_CAT_BOUNDS.leftMin + BEAN_CAT_BOUNDS.leftMax) / 2,
+    bottom: (BEAN_CAT_BOUNDS.bottomMin + BEAN_CAT_BOUNDS.bottomMax) / 2,
+  };
+  const dx = center.left - origin.left;
+  const dy = center.bottom - origin.bottom;
+  const length = Math.hypot(dx, dy) || 1;
+
+  return clampBeanCatTarget({
+    left: origin.left + (dx / length) * BEAN_CAT_STEP_PERCENT,
+    bottom: origin.bottom + (dy / length) * BEAN_CAT_STEP_PERCENT,
+  });
+}
+
 function schedule(signal: AbortSignal, fn: () => void, ms: number): void {
   const id = window.setTimeout(fn, Math.max(0, ms));
   const cancel = () => window.clearTimeout(id);
@@ -94,12 +146,16 @@ function schedule(signal: AbortSignal, fn: () => void, ms: number): void {
   signal.addEventListener('abort', cancel, { once: true });
 }
 
-function jitter(base: number, amount: number, random: () => number): number {
-  return Math.max(0, base + (random() * 2 - 1) * amount);
+function parsePercent(value: string | null | undefined): number | undefined {
+  if (!value) return undefined;
+  const trimmed = value.trim();
+  if (!trimmed.endsWith('%')) return undefined;
+  const parsed = Number.parseFloat(trimmed);
+  return Number.isFinite(parsed) ? parsed : undefined;
 }
 
-function lerp(min: number, max: number, t: number): number {
-  return min + (max - min) * t;
+function jitter(base: number, amount: number, random: () => number): number {
+  return Math.max(0, base + (random() * 2 - 1) * amount);
 }
 
 function clamp(value: number, min: number, max: number): number {

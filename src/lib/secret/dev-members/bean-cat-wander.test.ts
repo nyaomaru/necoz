@@ -2,25 +2,44 @@ import { describe, expect, it } from 'vitest';
 
 import {
   BEAN_CAT_BOUNDS,
+  BEAN_CAT_STEP_PERCENT,
   BEAN_CAT_TIMING,
   clampBeanCatTarget,
+  isInsideBeanCatBounds,
   nextBeanCatDurations,
-  pickBeanCatTarget,
+  nextBeanCatStep,
 } from '~/lib/secret/dev-members/bean-cat-wander';
 
 describe('bean-cat wander', () => {
-  it('keeps random targets inside the lounge floor bounds', () => {
-    const sequence = [0, 0.25, 0.5, 0.75, 1, 0.1, 0.9, 0.33, 0.66, 0.01];
+  it('moves a fixed distance in a random direction without leaving the room', () => {
+    const origin = { left: 30, bottom: 20 };
+    const angles = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875];
     let index = 0;
-    const random = () => sequence[index++ % sequence.length]!;
+    const random = () => angles[index++ % angles.length]!;
 
-    for (let step = 0; step < 20; step += 1) {
-      const target = pickBeanCatTarget(random);
-      expect(target.left).toBeGreaterThanOrEqual(BEAN_CAT_BOUNDS.leftMin);
-      expect(target.left).toBeLessThanOrEqual(BEAN_CAT_BOUNDS.leftMax);
-      expect(target.bottom).toBeGreaterThanOrEqual(BEAN_CAT_BOUNDS.bottomMin);
-      expect(target.bottom).toBeLessThanOrEqual(BEAN_CAT_BOUNDS.bottomMax);
+    for (let step = 0; step < angles.length; step += 1) {
+      const next = nextBeanCatStep(origin, random);
+      const distance = Math.hypot(next.left - origin.left, next.bottom - origin.bottom);
+
+      expect(isInsideBeanCatBounds(next)).toBe(true);
+      expect(distance).toBeCloseTo(BEAN_CAT_STEP_PERCENT, 5);
     }
+  });
+
+  it('keeps corner hops inside the room at the fixed step length when possible', () => {
+    const origin = { left: BEAN_CAT_BOUNDS.leftMin, bottom: BEAN_CAT_BOUNDS.bottomMin };
+    // Force first angles toward the outside, then an inward angle.
+    const sequence = [0.625, 0.75, 0.875, 0.125];
+    let index = 0;
+    const random = () => sequence[Math.min(index++, sequence.length - 1)]!;
+
+    const next = nextBeanCatStep(origin, random);
+    const distance = Math.hypot(next.left - origin.left, next.bottom - origin.bottom);
+
+    expect(isInsideBeanCatBounds(next)).toBe(true);
+    expect(distance).toBeCloseTo(BEAN_CAT_STEP_PERCENT, 5);
+    expect(next.left).toBeGreaterThan(origin.left);
+    expect(next.bottom).toBeGreaterThan(origin.bottom);
   });
 
   it('clamps out-of-room targets back into bounds', () => {
