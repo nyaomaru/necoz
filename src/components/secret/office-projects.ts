@@ -55,7 +55,7 @@ export const officeProjects: OfficeProject[] = [
     animated: false,
     interactive: false,
     desktop: { left: '76.49%', bottom: 28.12 },
-    phone: { left: '60.8%', bottom: 'calc(27.7% + 2rem)' },
+    phone: { left: '64%', bottom: 'calc(27.7% + 2rem)' },
     zIndex: 1,
   },
   {
