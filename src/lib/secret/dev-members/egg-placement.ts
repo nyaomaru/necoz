@@ -54,30 +54,6 @@ export function placeLoungeEgg(id: string, index: number, total: number): Lounge
   };
 }
 
-/** @deprecated Prefer placeLoungeEggs; kept for tests that inspect row shape. */
-export function buildPerspectiveSlots(count: number): Array<{
-  depth: number;
-  slot: number;
-  slotsInRow: number;
-}> {
-  const cols = EGG_FLOOR.eggsPerRow;
-  const rowCount = Math.max(1, Math.ceil(count / cols));
-  const slots = [];
-
-  for (let index = 0; index < count; index += 1) {
-    const row = Math.floor(index / cols);
-    const col = index % cols;
-    const slotsInRow = Math.min(cols, count - row * cols);
-    slots.push({
-      depth: rowCount <= 1 ? 0 : row / (rowCount - 1),
-      slot: col,
-      slotsInRow,
-    });
-  }
-
-  return slots;
-}
-
 function hashByte(id: string, salt: number): number {
   let hash = 2166136261 ^ salt;
   for (let index = 0; index < id.length; index += 1) {
