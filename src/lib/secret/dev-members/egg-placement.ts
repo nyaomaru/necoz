@@ -7,8 +7,8 @@ import type { LoungeMemberPlacement } from '~/lib/secret/dev-members/types';
  * Back rows sit higher (more bottom%) and taper leftward for perspective.
  */
 export const EGG_FLOOR = {
-  /** Rightmost egg's left% (front row). */
-  originLeft: 88,
+  /** Rightmost egg's left% (front row) — hug the junk-door side. */
+  originLeft: 93,
   /** Front row bottom% — sit further onto the floor (奥). */
   frontBottom: 7,
   /** How many eggs per front-ish row. */
