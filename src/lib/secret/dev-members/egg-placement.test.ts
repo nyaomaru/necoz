@@ -17,12 +17,13 @@ describe('egg bottom-right placement', () => {
     expect(Math.max(...lefts)).toBeGreaterThan(80);
 
     // Front row is lower on the floor than the back row.
-    expect(Math.min(...bottoms)).toBeLessThan(5);
+    expect(Math.min(...bottoms)).toBeLessThan(EGG_FLOOR.frontBottom + 1);
     expect(Math.max(...bottoms)).toBeGreaterThan(EGG_FLOOR.frontBottom + EGG_FLOOR.rowStep * 3);
 
     // First egg is the front-right origin (allowing tiny jitter).
     expect(lefts[0]!).toBeGreaterThan(EGG_FLOOR.originLeft - 1);
     expect(bottoms[0]!).toBeLessThan(EGG_FLOOR.frontBottom + 1);
+    expect(bottoms[0]!).toBeGreaterThan(EGG_FLOOR.frontBottom - 1);
 
     // Later eggs in the same row move left.
     expect(lefts[1]!).toBeLessThan(lefts[0]!);

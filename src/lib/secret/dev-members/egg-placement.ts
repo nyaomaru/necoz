@@ -9,16 +9,16 @@ import type { LoungeMemberPlacement } from '~/lib/secret/dev-members/types';
 export const EGG_FLOOR = {
   /** Rightmost egg's left% (front row). */
   originLeft: 88,
-  /** Front row bottom%. */
-  frontBottom: 3.2,
+  /** Front row bottom% — sit further onto the floor (奥). */
+  frontBottom: 7,
   /** How many eggs per front-ish row. */
   eggsPerRow: 5,
-  /** Step left for each next egg in a row (~0.5rem+ gap at scene size). */
-  colStep: 4.1,
+  /** Step left for each next egg in a row. */
+  colStep: 5.6,
   /** Step back (up the floor) for each next row. */
-  rowStep: 2.1,
+  rowStep: 2.9,
   /** Each back row starts this much further left (perspective taper from the right). */
-  rowInset: 1.15,
+  rowInset: 1.35,
   frontScale: 1,
   backScale: 0.74,
 } as const;
