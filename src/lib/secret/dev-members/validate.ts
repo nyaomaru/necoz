@@ -1,10 +1,19 @@
-import type { DevMember, MemberMode } from '~/lib/secret/dev-members/types';
+import {
+  EGG_VARIANTS,
+  type DevMember,
+  type EggVariant,
+  type MemberMode,
+} from '~/lib/secret/dev-members/types';
 
 const MEMBER_MODES = new Set<MemberMode>([1, 2, 3, 4, 5, 6]);
+const EGG_VARIANT_SET = new Set<string>(EGG_VARIANTS);
 const DEV_PROFILE_URL = /^https:\/\/dev\.to\/[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?$/;
 
 export const isMemberMode = (value: unknown): value is MemberMode =>
   typeof value === 'number' && MEMBER_MODES.has(value as MemberMode);
+
+export const isEggVariant = (value: unknown): value is EggVariant =>
+  typeof value === 'string' && EGG_VARIANT_SET.has(value);
 
 export const isDevProfileUrl = (value: unknown): value is string =>
   typeof value === 'string' && DEV_PROFILE_URL.test(value);
@@ -12,16 +21,24 @@ export const isDevProfileUrl = (value: unknown): value is string =>
 export const isDevMember = (value: unknown): value is DevMember => {
   if (!value || typeof value !== 'object') return false;
   const member = value as Record<string, unknown>;
-  return (
-    typeof member.id === 'string' &&
-    member.id.length > 0 &&
-    typeof member.name === 'string' &&
-    member.name.length > 0 &&
-    isDevProfileUrl(member.link) &&
-    isMemberMode(member.mode) &&
-    typeof member.note === 'string' &&
-    member.note.length > 0
-  );
+  if (
+    typeof member.id !== 'string' ||
+    member.id.length === 0 ||
+    typeof member.name !== 'string' ||
+    member.name.length === 0 ||
+    !isDevProfileUrl(member.link) ||
+    !isMemberMode(member.mode) ||
+    typeof member.note !== 'string' ||
+    member.note.length === 0
+  ) {
+    return false;
+  }
+
+  if (member.mode === 1) {
+    return isEggVariant(member.egg);
+  }
+
+  return member.egg === undefined;
 };
 
 export function assertValidDevMembers(raw: unknown): DevMember[] {

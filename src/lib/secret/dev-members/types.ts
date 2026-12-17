@@ -1,11 +1,17 @@
 export type MemberMode = 1 | 2 | 3 | 4 | 5 | 6;
 
+/** Mode-1 egg sprite keys (maps to egg_gif / egg-01_gif / …). */
+export const EGG_VARIANTS = ['egg', 'egg-01', 'egg-02', 'egg-03'] as const;
+export type EggVariant = (typeof EGG_VARIANTS)[number];
+
 export type DevMember = {
   id: string;
   name: string;
   link: string;
   mode: MemberMode;
   note: string;
+  /** Required for mode 1 — which egg gif to render. */
+  egg?: EggVariant;
 };
 
 export type MemberVisualKind = 'animated' | 'static';

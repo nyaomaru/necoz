@@ -1,12 +1,40 @@
-import type { DevMember, MemberVisual } from '~/lib/secret/dev-members/types';
+import type { DevMember, EggVariant, MemberVisual } from '~/lib/secret/dev-members/types';
 
-const EGG_VISUAL: MemberVisual = {
-  kind: 'animated',
-  src: '/assets/icons/cats/egg_gif.gif',
-  pauseSrc: '/assets/icons/cats/egg_pause.png',
-  iconSrc: '/assets/icons/cats/egg_pause.png',
-  width: 280,
-  height: 215,
+const EGG_PAUSE = '/assets/icons/cats/egg_pause.png';
+
+const EGG_VISUALS: Record<EggVariant, MemberVisual> = {
+  egg: {
+    kind: 'animated',
+    src: '/assets/icons/cats/egg_gif.gif',
+    pauseSrc: EGG_PAUSE,
+    iconSrc: EGG_PAUSE,
+    width: 280,
+    height: 215,
+  },
+  'egg-01': {
+    kind: 'animated',
+    src: '/assets/icons/cats/egg-01_gif.gif',
+    pauseSrc: EGG_PAUSE,
+    iconSrc: EGG_PAUSE,
+    width: 280,
+    height: 215,
+  },
+  'egg-02': {
+    kind: 'animated',
+    src: '/assets/icons/cats/egg-02_gif.gif',
+    pauseSrc: EGG_PAUSE,
+    iconSrc: EGG_PAUSE,
+    width: 280,
+    height: 215,
+  },
+  'egg-03': {
+    kind: 'animated',
+    src: '/assets/icons/cats/egg-03_gif.gif',
+    pauseSrc: EGG_PAUSE,
+    iconSrc: EGG_PAUSE,
+    width: 280,
+    height: 215,
+  },
 };
 
 const BEAN_CAT_VARIANTS = [
@@ -32,10 +60,14 @@ export function pickVariantIndex(id: string, variantCount: number): number {
  * Maintainer: add cases for modes 3–6 here when assets are ready.
  * Returning null means the member is data-only until mapped.
  */
-export function resolveMemberVisual(member: Pick<DevMember, 'id' | 'mode'>): MemberVisual | null {
+export function resolveMemberVisual(
+  member: Pick<DevMember, 'id' | 'mode' | 'egg'>,
+): MemberVisual | null {
   switch (member.mode) {
-    case 1:
-      return EGG_VISUAL;
+    case 1: {
+      const variant = member.egg ?? 'egg';
+      return EGG_VISUALS[variant] ?? EGG_VISUALS.egg;
+    }
     case 2: {
       const variant = BEAN_CAT_VARIANTS[pickVariantIndex(member.id, BEAN_CAT_VARIANTS.length)]!;
       return {

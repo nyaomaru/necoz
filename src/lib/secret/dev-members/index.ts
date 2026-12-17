@@ -11,10 +11,12 @@ import { resolveMemberVisual } from '~/lib/secret/dev-members/visuals';
 
 export type {
   DevMember,
+  EggVariant,
   LoungeMemberPlacement,
   MemberMode,
   MemberVisual,
 } from '~/lib/secret/dev-members/types';
+export { EGG_VARIANTS } from '~/lib/secret/dev-members/types';
 export { resolveMemberVisual, pickVariantIndex } from '~/lib/secret/dev-members/visuals';
 export { placeLoungeMember } from '~/lib/secret/dev-members/placement';
 export { placeLoungeEggs, placeLoungeEgg, EGG_FLOOR } from '~/lib/secret/dev-members/egg-placement';
@@ -29,6 +31,7 @@ export {
   assertValidDevMembers,
   isDevMember,
   isDevProfileUrl,
+  isEggVariant,
   isMemberMode,
 } from '~/lib/secret/dev-members/validate';
 

@@ -60,12 +60,30 @@ describe('dev members dataset', () => {
 });
 
 describe('dev member visuals', () => {
-  it('maps mode 1 to the egg gif and pause frame', () => {
-    const visual = resolveMemberVisual({ id: 'leob', mode: 1 });
-    expect(visual?.kind).toBe('animated');
-    expect(visual?.src).toBe('/assets/icons/cats/egg_gif.gif');
-    expect(visual?.pauseSrc).toBe('/assets/icons/cats/egg_pause.png');
-    expect(visual?.iconSrc).toBe('/assets/icons/cats/egg_pause.png');
+  it('maps mode 1 egg variants from the JSON egg field', () => {
+    expect(resolveMemberVisual({ id: 'leob', mode: 1, egg: 'egg' })?.src).toBe(
+      '/assets/icons/cats/egg_gif.gif',
+    );
+    expect(resolveMemberVisual({ id: 'leob', mode: 1, egg: 'egg-01' })?.src).toBe(
+      '/assets/icons/cats/egg-01_gif.gif',
+    );
+    expect(resolveMemberVisual({ id: 'leob', mode: 1, egg: 'egg-02' })?.src).toBe(
+      '/assets/icons/cats/egg-02_gif.gif',
+    );
+    expect(resolveMemberVisual({ id: 'leob', mode: 1, egg: 'egg-03' })?.src).toBe(
+      '/assets/icons/cats/egg-03_gif.gif',
+    );
+
+    const eggs = getDevMembers().filter((member) => member.mode === 1);
+    expect(eggs.every((member) => member.egg)).toBe(true);
+    expect(new Set(eggs.map((member) => member.egg)).size).toBe(4);
+    expect(
+      eggs.every((member) =>
+        resolveMemberVisual(member)?.src.includes(
+          member.egg === 'egg' ? 'egg_gif' : `${member.egg}_gif`,
+        ),
+      ),
+    ).toBe(true);
   });
 
   it('assigns bean-cat variants deterministically for mode 2', () => {
