@@ -14,11 +14,11 @@ export const EGG_FLOOR = {
   /** How many eggs per front-ish row. */
   eggsPerRow: 5,
   /** Step left for each next egg in a row. */
-  colStep: 5.6,
+  colStep: 4.4,
   /** Step back (up the floor) for each next row. */
-  rowStep: 2.9,
+  rowStep: 2.3,
   /** Each back row starts this much further left (perspective taper from the right). */
-  rowInset: 1.35,
+  rowInset: 1.1,
   frontScale: 1,
   backScale: 0.74,
 } as const;
