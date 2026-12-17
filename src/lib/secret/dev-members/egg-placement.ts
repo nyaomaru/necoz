@@ -10,7 +10,7 @@ export const EGG_FLOOR = {
   /** Rightmost egg's left% (front row) — hug the junk-door side. */
   originLeft: 93,
   /** Front row bottom% — sit further onto the floor (奥). */
-  frontBottom: 7,
+  frontBottom: 10.5,
   /** How many eggs per front-ish row. */
   eggsPerRow: 5,
   /** Step left for each next egg in a row. */
