@@ -12,6 +12,8 @@ export type DevMember = {
   note: string;
   /** Required for mode 1 — which egg gif to render. */
   egg?: EggVariant;
+  /** Required for mode 5+ — shown under the display name. */
+  nickname?: string;
 };
 
 export type MemberVisualKind = 'animated' | 'static';

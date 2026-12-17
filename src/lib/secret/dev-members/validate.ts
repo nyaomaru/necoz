@@ -35,10 +35,16 @@ export const isDevMember = (value: unknown): value is DevMember => {
   }
 
   if (member.mode === 1) {
-    return isEggVariant(member.egg);
+    if (!isEggVariant(member.egg)) return false;
+  } else if (member.egg !== undefined) {
+    return false;
   }
 
-  return member.egg === undefined;
+  if (member.mode >= 5) {
+    return typeof member.nickname === 'string' && member.nickname.length > 0;
+  }
+
+  return member.nickname === undefined;
 };
 
 export function assertValidDevMembers(raw: unknown): DevMember[] {

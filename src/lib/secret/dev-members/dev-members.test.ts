@@ -45,6 +45,22 @@ describe('dev members dataset', () => {
     }
   });
 
+  it('requires nicknames for mode 5+ members and keeps them under the name in data', () => {
+    const highModes = getDevMembers().filter((member) => member.mode >= 5);
+    expect(highModes.length).toBeGreaterThan(0);
+    expect(highModes.every((member) => member.nickname && member.nickname.length > 0)).toBe(true);
+
+    expect(getDevMemberById('johnnylemonny')?.nickname).toBe('John');
+    expect(getDevMemberById('star123')?.nickname).toBe('Star Cat ⭐');
+    expect(getDevMemberById('antonioprosperi2svg')?.nickname).toBe('Bee Ladybug Cat 🐝🐞');
+
+    expect(
+      getDevMembers()
+        .filter((member) => member.mode < 5)
+        .every((member) => !member.nickname),
+    ).toBe(true);
+  });
+
   it('looks up members by stable id', () => {
     const nyaomaru = getDevMemberById('nyaomaru');
     expect(nyaomaru?.name).toBe('nyaomaru');
