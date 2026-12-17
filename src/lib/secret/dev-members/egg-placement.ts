@@ -39,8 +39,8 @@ export function placeLoungeEgg(id: string, index: number, total: number): Lounge
   const bottom = EGG_FLOOR.frontBottom + row * EGG_FLOOR.rowStep;
   const scale = lerp(EGG_FLOOR.frontScale, EGG_FLOOR.backScale, depth);
 
-  // Tiny stable jitter so the flock isn't a perfect lattice, without breaking order.
-  const jitterX = ((hashByte(id, 0) % 9) - 4) / 20;
+  // Slight stable left/right nudge so columns aren't ruler-straight.
+  const jitterX = ((hashByte(id, 0) % 15) - 7) / 9; // about ±0.8%
   const jitterY = ((hashByte(id, 1) % 7) - 3) / 25;
 
   const placedLeft = left + jitterX;
