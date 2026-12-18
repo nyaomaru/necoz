@@ -126,19 +126,40 @@ describe('dev member visuals', () => {
     expect(visuals.every(Boolean)).toBe(true);
   });
 
+  it('maps mode 6 John to the renamed gif and pause assets', () => {
+    const visual = resolveMemberVisual({ id: 'johnnylemonny', mode: 6 });
+    expect(visual).toEqual({
+      kind: 'animated',
+      src: '/assets/icons/cats/john_gif.gif',
+      pauseSrc: '/assets/icons/cats/john_pause.png',
+      iconSrc: '/assets/icons/cats/john_pause.png',
+      width: 505,
+      height: 560,
+    });
+  });
+
   it('returns null for modes without a visual mapping yet', () => {
     expect(resolveMemberVisual({ id: 'nyaomaru', mode: 4 })).toBeNull();
-    expect(resolveMemberVisual({ id: 'johnnylemonny', mode: 6 })).toBeNull();
+    expect(resolveMemberVisual({ id: 'star123', mode: 5 })).toBeNull();
+    expect(resolveMemberVisual({ id: 'hanzla', mode: 3 })).toBeNull();
   });
 
   it('only places members with visuals in the lounge roster', () => {
     const lounge = getLoungeDevMembers();
     expect(lounge.length).toBeGreaterThan(0);
     expect(lounge.every((member) => member.visual && member.placement)).toBe(true);
-    expect(lounge.some((member) => member.mode >= 3)).toBe(false);
+    expect(
+      lounge.some((member) => member.mode === 3 || member.mode === 4 || member.mode === 5),
+    ).toBe(false);
 
     const nyaomaru = lounge.find((member) => member.id === 'nyaomaru');
     expect(nyaomaru).toBeUndefined();
+
+    const john = lounge.find((member) => member.id === 'johnnylemonny');
+    expect(john?.mode).toBe(6);
+    expect(john?.visual.src).toBe('/assets/icons/cats/john_gif.gif');
+    expect(john?.placement.left).toBe('42.00%');
+    expect(john?.placement.zIndex).toBeGreaterThan(0);
   });
 
   it('places mode-1 eggs on the floor with perspective scale and depth z-index', () => {

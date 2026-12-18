@@ -44,6 +44,17 @@ const BEAN_CAT_VARIANTS = [
   { src: '/assets/icons/cats/bean-cat_04.png', width: 230, height: 130 },
 ] as const;
 
+const JOHN_PAUSE = '/assets/icons/cats/john_pause.png';
+
+const JOHN_VISUAL: MemberVisual = {
+  kind: 'animated',
+  src: '/assets/icons/cats/john_gif.gif',
+  pauseSrc: JOHN_PAUSE,
+  iconSrc: JOHN_PAUSE,
+  width: 505,
+  height: 560,
+};
+
 /** Stable 0..n-1 pick from a member id (SSR-safe “random”). */
 export function pickVariantIndex(id: string, variantCount: number): number {
   if (variantCount <= 0) return 0;
@@ -57,7 +68,7 @@ export function pickVariantIndex(id: string, variantCount: number): number {
 
 /**
  * Mode → character visual mapping.
- * Maintainer: add cases for modes 3–6 here when assets are ready.
+ * Maintainer: add cases for modes 3–5 here when assets are ready.
  * Returning null means the member is data-only until mapped.
  */
 export function resolveMemberVisual(
@@ -81,8 +92,9 @@ export function resolveMemberVisual(
     case 3:
     case 4:
     case 5:
-    case 6:
       return null;
+    case 6:
+      return JOHN_VISUAL;
     default:
       return null;
   }

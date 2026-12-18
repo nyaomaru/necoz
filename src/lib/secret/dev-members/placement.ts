@@ -5,7 +5,7 @@ const COLS = 6;
 const LEFT_SPAN = BEAN_CAT_BOUNDS.leftMax - BEAN_CAT_BOUNDS.leftMin;
 const ROW_STEP = 9;
 
-/** Deterministic lounge floor placement for non-egg members (e.g. mode 2 bean-cats). */
+/** Deterministic lounge floor placement for mode 2 bean-cats. */
 export function placeLoungeMember(id: string, index: number): LoungeMemberPlacement {
   const col = index % COLS;
   const row = Math.floor(index / COLS);

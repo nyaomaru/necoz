@@ -1,5 +1,6 @@
 import rawMembers from '~/lib/secret/dev-members/dev-members.json';
 import { placeLoungeEggs } from '~/lib/secret/dev-members/egg-placement';
+import { placeLoungeJohn } from '~/lib/secret/dev-members/john-placement';
 import { placeLoungeMember } from '~/lib/secret/dev-members/placement';
 import type {
   DevMember,
@@ -20,6 +21,7 @@ export { EGG_VARIANTS } from '~/lib/secret/dev-members/types';
 export { resolveMemberVisual, pickVariantIndex } from '~/lib/secret/dev-members/visuals';
 export { placeLoungeMember } from '~/lib/secret/dev-members/placement';
 export { placeLoungeEggs, placeLoungeEgg, EGG_FLOOR } from '~/lib/secret/dev-members/egg-placement';
+export { placeLoungeJohn, JOHN_FLOOR } from '~/lib/secret/dev-members/john-placement';
 export { loungeFloorZIndex, LOUNGE_FLOOR_DEPTH } from '~/lib/secret/dev-members/lounge-floor';
 export {
   BEAN_CAT_BOUNDS,
@@ -68,7 +70,9 @@ export function getLoungeDevMembers(): readonly LoungeDevMember[] {
     const placement =
       member.mode === 1
         ? (eggPlacementById.get(member.id) ?? { left: '50%', bottom: 8 })
-        : placeLoungeMember(member.id, beanIndex++);
+        : member.mode === 6
+          ? placeLoungeJohn()
+          : placeLoungeMember(member.id, beanIndex++);
 
     placed.push({
       ...member,
