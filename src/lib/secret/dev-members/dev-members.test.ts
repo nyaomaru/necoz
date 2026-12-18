@@ -160,7 +160,10 @@ describe('dev member visuals', () => {
     const john = lounge.find((member) => member.id === 'johnnylemonny');
     expect(john?.mode).toBe(6);
     expect(john?.visual.src).toBe('/assets/icons/cats/john_gif.gif');
-    expect(john?.placement.left).toBe('42.00%');
+    expect(Number.parseFloat(john?.placement.left ?? '')).toBeGreaterThanOrEqual(18);
+    expect(Number.parseFloat(john?.placement.left ?? '')).toBeLessThanOrEqual(52);
+    expect(john?.placement.bottom).toBeGreaterThanOrEqual(8);
+    expect(john?.placement.bottom).toBeLessThanOrEqual(14);
     expect(john?.placement.zIndex).toBeGreaterThan(0);
   });
 

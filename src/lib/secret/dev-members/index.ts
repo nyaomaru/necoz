@@ -21,17 +21,14 @@ export { EGG_VARIANTS } from '~/lib/secret/dev-members/types';
 export { resolveMemberVisual, pickVariantIndex } from '~/lib/secret/dev-members/visuals';
 export { placeLoungeMember } from '~/lib/secret/dev-members/placement';
 export { placeLoungeEggs, placeLoungeEgg, EGG_FLOOR } from '~/lib/secret/dev-members/egg-placement';
-export { placeLoungeJohn, JOHN_FLOOR } from '~/lib/secret/dev-members/john-placement';
+export { placeLoungeJohn, JOHN_PLACE_BOUNDS } from '~/lib/secret/dev-members/john-placement';
 export { visibleMemberNickname } from '~/lib/secret/dev-members/member-label';
 export { loungeFloorZIndex, LOUNGE_FLOOR_DEPTH } from '~/lib/secret/dev-members/lounge-floor';
 export {
   BEAN_CAT_BOUNDS,
   BEAN_CAT_TIMING,
-  JOHN_BOUNDS,
-  JOHN_TIMING,
   beanCatZIndex,
   startBeanCatWander,
-  startJohnWander,
 } from '~/lib/secret/dev-members/bean-cat-wander';
 export {
   assertValidDevMembers,
