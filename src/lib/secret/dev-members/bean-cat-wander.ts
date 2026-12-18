@@ -21,25 +21,71 @@ export const BEAN_CAT_TIMING = {
   startStaggerMs: 9000,
 } as const;
 
+/** Open floor John may wander, left of the egg flock and inset for his wider sprite. */
+export const JOHN_BOUNDS = {
+  leftMin: 8,
+  leftMax: 58,
+  bottomMin: 5,
+  bottomMax: 24,
+} as const;
+
+/** Larger hop than bean-cats so John covers more of the floor each walk. */
+export const JOHN_STEP_PERCENT = 6;
+
+/** John walks for 3s, then stands still for 5s. */
+export const JOHN_TIMING = {
+  moveMs: 3000,
+  waitMs: 5000,
+  startDelayMs: 1200,
+} as const;
+
 export type BeanCatTarget = {
   left: number;
   bottom: number;
 };
 
+type FloorBounds = {
+  leftMin: number;
+  leftMax: number;
+  bottomMin: number;
+  bottomMax: number;
+};
+
+type FloorWanderProfile = {
+  bounds: FloorBounds;
+  stepPercent: number;
+  nextDurations: (random?: () => number) => { moveMs: number; waitMs: number };
+  nextStartDelayMs: (random?: () => number) => number;
+};
+
+const BEAN_CAT_PROFILE: FloorWanderProfile = {
+  bounds: BEAN_CAT_BOUNDS,
+  stepPercent: BEAN_CAT_STEP_PERCENT,
+  nextDurations: nextBeanCatDurations,
+  nextStartDelayMs: (random = Math.random) => random() * BEAN_CAT_TIMING.startStaggerMs,
+};
+
+const JOHN_PROFILE: FloorWanderProfile = {
+  bounds: JOHN_BOUNDS,
+  stepPercent: JOHN_STEP_PERCENT,
+  nextDurations: () => ({ moveMs: JOHN_TIMING.moveMs, waitMs: JOHN_TIMING.waitMs }),
+  nextStartDelayMs: () => JOHN_TIMING.startDelayMs,
+};
+
 export function isInsideBeanCatBounds(target: BeanCatTarget): boolean {
-  return (
-    target.left >= BEAN_CAT_BOUNDS.leftMin &&
-    target.left <= BEAN_CAT_BOUNDS.leftMax &&
-    target.bottom >= BEAN_CAT_BOUNDS.bottomMin &&
-    target.bottom <= BEAN_CAT_BOUNDS.bottomMax
-  );
+  return isInsideBounds(target, BEAN_CAT_BOUNDS);
+}
+
+export function isInsideJohnBounds(target: BeanCatTarget): boolean {
+  return isInsideBounds(target, JOHN_BOUNDS);
 }
 
 export function clampBeanCatTarget(target: BeanCatTarget): BeanCatTarget {
-  return {
-    left: clamp(target.left, BEAN_CAT_BOUNDS.leftMin, BEAN_CAT_BOUNDS.leftMax),
-    bottom: clamp(target.bottom, BEAN_CAT_BOUNDS.bottomMin, BEAN_CAT_BOUNDS.bottomMax),
-  };
+  return clampTarget(target, BEAN_CAT_BOUNDS);
+}
+
+export function clampJohnTarget(target: BeanCatTarget): BeanCatTarget {
+  return clampTarget(target, JOHN_BOUNDS);
 }
 
 /** Depth sort shared with eggs — lower on the floor paints in front. */
@@ -52,18 +98,14 @@ export function nextBeanCatStep(
   current: BeanCatTarget,
   random: () => number = Math.random,
 ): BeanCatTarget {
-  const origin = clampBeanCatTarget(current);
+  return nextFloorStep(current, BEAN_CAT_BOUNDS, BEAN_CAT_STEP_PERCENT, random);
+}
 
-  for (let attempt = 0; attempt < 16; attempt += 1) {
-    const angle = random() * Math.PI * 2;
-    const candidate = {
-      left: origin.left + Math.cos(angle) * BEAN_CAT_STEP_PERCENT,
-      bottom: origin.bottom + Math.sin(angle) * BEAN_CAT_STEP_PERCENT,
-    };
-    if (isInsideBeanCatBounds(candidate)) return candidate;
-  }
-
-  return stepTowardCenter(origin);
+export function nextJohnStep(
+  current: BeanCatTarget,
+  random: () => number = Math.random,
+): BeanCatTarget {
+  return nextFloorStep(current, JOHN_BOUNDS, JOHN_STEP_PERCENT, random);
 }
 
 export function nextBeanCatDurations(random: () => number = Math.random): {
@@ -77,20 +119,27 @@ export function nextBeanCatDurations(random: () => number = Math.random): {
 }
 
 export function readBeanCatPosition(element: HTMLElement): BeanCatTarget {
-  const left =
-    parsePercent(element.style.left) ??
-    parsePercent(element.style.getPropertyValue('--member-left')) ??
-    (BEAN_CAT_BOUNDS.leftMin + BEAN_CAT_BOUNDS.leftMax) / 2;
-  const bottom =
-    parsePercent(element.style.bottom) ??
-    parsePercent(element.style.getPropertyValue('--member-bottom')) ??
-    (BEAN_CAT_BOUNDS.bottomMin + BEAN_CAT_BOUNDS.bottomMax) / 2;
+  return readFloorPosition(element, BEAN_CAT_BOUNDS);
+}
 
-  return clampBeanCatTarget({ left, bottom });
+export function readJohnPosition(element: HTMLElement): BeanCatTarget {
+  return readFloorPosition(element, JOHN_BOUNDS);
 }
 
 /** Start independent wander loops for each bean-cat element. Returns a cleanup. */
 export function startBeanCatWander(elements: Iterable<HTMLElement>): () => void {
+  return startFloorWander(elements, BEAN_CAT_PROFILE);
+}
+
+/** Start John's slower walk / longer idle loop. Returns a cleanup. */
+export function startJohnWander(elements: Iterable<HTMLElement>): () => void {
+  return startFloorWander(elements, JOHN_PROFILE);
+}
+
+function startFloorWander(
+  elements: Iterable<HTMLElement>,
+  profile: FloorWanderProfile,
+): () => void {
   if (typeof window === 'undefined') return () => undefined;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => undefined;
 
@@ -98,26 +147,22 @@ export function startBeanCatWander(elements: Iterable<HTMLElement>): () => void 
   const { signal } = controller;
 
   for (const element of elements) {
-    pinCurrentPlacement(element);
-    schedule(
-      signal,
-      () => wanderStep(element, signal),
-      Math.random() * BEAN_CAT_TIMING.startStaggerMs,
-    );
+    pinCurrentPlacement(element, profile.bounds);
+    schedule(signal, () => wanderStep(element, signal, profile), profile.nextStartDelayMs());
   }
 
   return () => controller.abort();
 }
 
-function wanderStep(element: HTMLElement, signal: AbortSignal): void {
+function wanderStep(element: HTMLElement, signal: AbortSignal, profile: FloorWanderProfile): void {
   if (signal.aborted) return;
 
-  const current = readBeanCatPosition(element);
-  const target = nextBeanCatStep(current);
-  const { moveMs, waitMs } = nextBeanCatDurations();
+  const current = readFloorPosition(element, profile.bounds);
+  const target = nextFloorStep(current, profile.bounds, profile.stepPercent);
+  const { moveMs, waitMs } = profile.nextDurations();
 
   // While walking, use the front-most point of the hop so overlaps read correctly mid-move.
-  applyBeanCatPose(element, target, Math.min(current.bottom, target.bottom));
+  applyFloorPose(element, target, Math.min(current.bottom, target.bottom));
   element.style.transition = `left ${moveMs}ms cubic-bezier(0.4, 0.05, 0.6, 0.95), bottom ${moveMs}ms cubic-bezier(0.4, 0.05, 0.6, 0.95)`;
 
   schedule(
@@ -127,33 +172,89 @@ function wanderStep(element: HTMLElement, signal: AbortSignal): void {
     },
     moveMs,
   );
-  schedule(signal, () => wanderStep(element, signal), moveMs + waitMs);
+  schedule(signal, () => wanderStep(element, signal, profile), moveMs + waitMs);
 }
 
-function pinCurrentPlacement(element: HTMLElement): void {
-  const position = readBeanCatPosition(element);
-  applyBeanCatPose(element, position, position.bottom);
+function pinCurrentPlacement(element: HTMLElement, bounds: FloorBounds): void {
+  const position = readFloorPosition(element, bounds);
+  applyFloorPose(element, position, position.bottom);
 }
 
-function applyBeanCatPose(element: HTMLElement, target: BeanCatTarget, depthBottom: number): void {
+function applyFloorPose(element: HTMLElement, target: BeanCatTarget, depthBottom: number): void {
   element.style.left = `${target.left.toFixed(2)}%`;
   element.style.bottom = `${target.bottom.toFixed(2)}%`;
   element.style.zIndex = String(beanCatZIndex(depthBottom));
 }
 
-function stepTowardCenter(origin: BeanCatTarget): BeanCatTarget {
+function nextFloorStep(
+  current: BeanCatTarget,
+  bounds: FloorBounds,
+  stepPercent: number,
+  random: () => number = Math.random,
+): BeanCatTarget {
+  const origin = clampTarget(current, bounds);
+
+  for (let attempt = 0; attempt < 16; attempt += 1) {
+    const angle = random() * Math.PI * 2;
+    const candidate = {
+      left: origin.left + Math.cos(angle) * stepPercent,
+      bottom: origin.bottom + Math.sin(angle) * stepPercent,
+    };
+    if (isInsideBounds(candidate, bounds)) return candidate;
+  }
+
+  return stepTowardCenter(origin, bounds, stepPercent);
+}
+
+function readFloorPosition(element: HTMLElement, bounds: FloorBounds): BeanCatTarget {
+  const left =
+    parsePercent(element.style.left) ??
+    parsePercent(element.style.getPropertyValue('--member-left')) ??
+    (bounds.leftMin + bounds.leftMax) / 2;
+  const bottom =
+    parsePercent(element.style.bottom) ??
+    parsePercent(element.style.getPropertyValue('--member-bottom')) ??
+    (bounds.bottomMin + bounds.bottomMax) / 2;
+
+  return clampTarget({ left, bottom }, bounds);
+}
+
+function isInsideBounds(target: BeanCatTarget, bounds: FloorBounds): boolean {
+  return (
+    target.left >= bounds.leftMin &&
+    target.left <= bounds.leftMax &&
+    target.bottom >= bounds.bottomMin &&
+    target.bottom <= bounds.bottomMax
+  );
+}
+
+function clampTarget(target: BeanCatTarget, bounds: FloorBounds): BeanCatTarget {
+  return {
+    left: clamp(target.left, bounds.leftMin, bounds.leftMax),
+    bottom: clamp(target.bottom, bounds.bottomMin, bounds.bottomMax),
+  };
+}
+
+function stepTowardCenter(
+  origin: BeanCatTarget,
+  bounds: FloorBounds,
+  stepPercent: number,
+): BeanCatTarget {
   const center = {
-    left: (BEAN_CAT_BOUNDS.leftMin + BEAN_CAT_BOUNDS.leftMax) / 2,
-    bottom: (BEAN_CAT_BOUNDS.bottomMin + BEAN_CAT_BOUNDS.bottomMax) / 2,
+    left: (bounds.leftMin + bounds.leftMax) / 2,
+    bottom: (bounds.bottomMin + bounds.bottomMax) / 2,
   };
   const dx = center.left - origin.left;
   const dy = center.bottom - origin.bottom;
   const length = Math.hypot(dx, dy) || 1;
 
-  return clampBeanCatTarget({
-    left: origin.left + (dx / length) * BEAN_CAT_STEP_PERCENT,
-    bottom: origin.bottom + (dy / length) * BEAN_CAT_STEP_PERCENT,
-  });
+  return clampTarget(
+    {
+      left: origin.left + (dx / length) * stepPercent,
+      bottom: origin.bottom + (dy / length) * stepPercent,
+    },
+    bounds,
+  );
 }
 
 function schedule(signal: AbortSignal, fn: () => void, ms: number): void {

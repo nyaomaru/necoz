@@ -27,8 +27,11 @@ export { loungeFloorZIndex, LOUNGE_FLOOR_DEPTH } from '~/lib/secret/dev-members/
 export {
   BEAN_CAT_BOUNDS,
   BEAN_CAT_TIMING,
+  JOHN_BOUNDS,
+  JOHN_TIMING,
   beanCatZIndex,
   startBeanCatWander,
+  startJohnWander,
 } from '~/lib/secret/dev-members/bean-cat-wander';
 export {
   assertValidDevMembers,
