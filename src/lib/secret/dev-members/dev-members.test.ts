@@ -9,6 +9,7 @@ import {
   isMemberMode,
   pickVariantIndex,
   resolveMemberVisual,
+  visibleMemberNickname,
 } from '~/lib/secret/dev-members';
 
 describe('dev members dataset', () => {
@@ -51,6 +52,7 @@ describe('dev members dataset', () => {
     expect(highModes.every((member) => member.nickname && member.nickname.length > 0)).toBe(true);
 
     expect(getDevMemberById('johnnylemonny')?.nickname).toBe('John');
+    expect(visibleMemberNickname('𝗝𝗼𝗵𝗻', 'John')).toBeUndefined();
     expect(getDevMemberById('star123')?.nickname).toBe('Star Cat ⭐');
     expect(getDevMemberById('antonioprosperi2svg')?.nickname).toBe('Bee Ladybug Cat 🐝🐞');
 

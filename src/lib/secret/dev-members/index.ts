@@ -22,6 +22,7 @@ export { resolveMemberVisual, pickVariantIndex } from '~/lib/secret/dev-members/
 export { placeLoungeMember } from '~/lib/secret/dev-members/placement';
 export { placeLoungeEggs, placeLoungeEgg, EGG_FLOOR } from '~/lib/secret/dev-members/egg-placement';
 export { placeLoungeJohn, JOHN_FLOOR } from '~/lib/secret/dev-members/john-placement';
+export { visibleMemberNickname } from '~/lib/secret/dev-members/member-label';
 export { loungeFloorZIndex, LOUNGE_FLOOR_DEPTH } from '~/lib/secret/dev-members/lounge-floor';
 export {
   BEAN_CAT_BOUNDS,
