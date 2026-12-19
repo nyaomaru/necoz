@@ -40,7 +40,6 @@ export {
   JOHN_MEMBER_SCALE,
   loungeMemberScale,
   MINI_MEMBER_SCALE,
-  STAR_MEMBER_SCALE,
 } from '~/lib/secret/dev-members/member-scale';
 export { placeLoungeMember } from '~/lib/secret/dev-members/placement';
 export {

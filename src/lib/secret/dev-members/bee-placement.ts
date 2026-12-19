@@ -1,5 +1,5 @@
 import { loungeFloorZIndex } from '~/lib/secret/dev-members/lounge-floor';
-import { JOHN_MEMBER_SCALE, STAR_MEMBER_SCALE } from '~/lib/secret/dev-members/member-scale';
+import { JOHN_MEMBER_SCALE } from '~/lib/secret/dev-members/member-scale';
 import type { LoungeMemberPlacement } from '~/lib/secret/dev-members/types';
 
 /**
@@ -17,7 +17,7 @@ export const BEE_PLACE_BOUNDS = {
 /** Phone scene widths used to keep the back-row sprites from covering each other. */
 export const LOUNGE_BACK_PHONE_WIDTH = {
   john: (505 / 4615) * 100 * JOHN_MEMBER_SCALE,
-  star: (568 / 4615) * 100 * STAR_MEMBER_SCALE,
+  star: (568 / 4615) * 100,
   bee: (475 / 4615) * 100,
   rept: (520 / 4615) * 100,
 } as const;

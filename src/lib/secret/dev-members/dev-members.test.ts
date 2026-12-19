@@ -306,9 +306,7 @@ describe('dev member visuals', () => {
     ).toBeLessThanOrEqual(LOUNGE_BACK_ROW.rightMax + 0.02);
     expect(star?.placement.bottom).toBe(LOUNGE_BACK_ROW.bottom);
     expect(star?.placement.scale).toBe(LOUNGE_BACK_ROW_SCALE);
-    expect(loungeMemberScale(star!.mode, star!.placement.scale ?? 1, star!.id)).toBeCloseTo(
-      LOUNGE_BACK_ROW_SCALE * 1.2,
-    );
+    expect(loungeMemberScale(star!.mode, star!.placement.scale ?? 1)).toBe(LOUNGE_BACK_ROW_SCALE);
     expect(star?.placement.zIndex).toBe(john?.placement.zIndex);
 
     const bee = lounge.find((member) => member.id === BEE_MEMBER_ID);
