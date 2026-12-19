@@ -41,6 +41,8 @@ export type MemberVisual = {
   src: string;
   /** Hover / pause frame for animated visuals. */
   pauseSrc?: string;
+  /** Lights-off lounge sprite. Eggs stay hidden instead. */
+  offSrc?: string;
   /** Message Box / dialog icon. */
   iconSrc: string;
   width: number;

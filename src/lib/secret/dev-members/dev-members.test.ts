@@ -211,6 +211,7 @@ describe('dev member visuals', () => {
       kind: 'animated',
       src: '/assets/icons/secrets/lounge/cats/special/john.gif',
       pauseSrc: '/assets/icons/secrets/lounge/cats/john_pause.png',
+      offSrc: '/assets/icons/secrets/lounge/cats/special/off_john.png',
       iconSrc: '/assets/icons/secrets/lounge/cats/john_pause.png',
       width: 505,
       height: 560,
@@ -223,6 +224,7 @@ describe('dev member visuals', () => {
       kind: 'animated',
       src: '/assets/icons/secrets/lounge/cats/special/star_gif.gif',
       pauseSrc: '/assets/icons/secrets/lounge/cats/special/STAR_pause.png',
+      offSrc: '/assets/icons/secrets/lounge/cats/special/off_star.png',
       iconSrc: '/assets/icons/secrets/lounge/cats/star_pause.png',
       width: 568,
       height: 611,
@@ -235,6 +237,7 @@ describe('dev member visuals', () => {
       kind: 'animated',
       src: '/assets/icons/secrets/lounge/cats/special/bee-lady-bug_gif.gif',
       pauseSrc: '/assets/icons/secrets/lounge/cats/special/bee-lady-bug_pause.png',
+      offSrc: '/assets/icons/secrets/lounge/cats/special/off_bee-lady-bug.png',
       iconSrc: '/assets/icons/secrets/lounge/cats/bee-lady-bug_pause.png',
       width: 475,
       height: 565,
@@ -247,10 +250,26 @@ describe('dev member visuals', () => {
       kind: 'animated',
       src: '/assets/icons/secrets/lounge/cats/special/rept-clip_gif.gif',
       pauseSrc: '/assets/icons/secrets/lounge/cats/special/rept_clip_pause.png',
+      offSrc: '/assets/icons/secrets/lounge/cats/special/off_rept-clip.png',
       iconSrc: '/assets/icons/secrets/lounge/cats/rept-clip_pause.png',
       width: 520,
       height: 540,
     });
+  });
+
+  it('maps lights-off sprites for lounge cats and leaves eggs without one', () => {
+    expect(
+      resolveMemberVisual({ id: 'leob', mode: MEMBER_MODE.EGG, egg: 'egg' })?.offSrc,
+    ).toBeUndefined();
+    expect(resolveMemberVisual({ id: 'NCZ-000012', mode: MEMBER_MODE.BEAN_CAT })?.offSrc).toBe(
+      '/assets/icons/secrets/lounge/cats/special/off_cat.png',
+    );
+    expect(resolveMemberVisual({ id: 'NCZ-000011', mode: MEMBER_MODE.MINI_CAT })?.offSrc).toBe(
+      '/assets/icons/secrets/lounge/cats/special/off_mini-cat.png',
+    );
+    expect(resolveMemberVisual({ id: 'NCZ-000005', mode: MEMBER_MODE.SPECIAL_CAT })?.offSrc).toBe(
+      '/assets/icons/secrets/lounge/cats/special/off_cat.png',
+    );
   });
 
   it('returns null for named members without a visual mapping yet', () => {

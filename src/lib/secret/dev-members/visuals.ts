@@ -42,6 +42,13 @@ const EGG_VISUALS: Record<EggVariant, MemberVisual> = {
   },
 };
 
+const OFF_CAT = '/assets/icons/secrets/lounge/cats/special/off_cat.png';
+const OFF_MINI_CAT = '/assets/icons/secrets/lounge/cats/special/off_mini-cat.png';
+const OFF_JOHN = '/assets/icons/secrets/lounge/cats/special/off_john.png';
+const OFF_STAR = '/assets/icons/secrets/lounge/cats/special/off_star.png';
+const OFF_BEE = '/assets/icons/secrets/lounge/cats/special/off_bee-lady-bug.png';
+const OFF_REPT = '/assets/icons/secrets/lounge/cats/special/off_rept-clip.png';
+
 const BEAN_CAT_VARIANTS = [
   { src: '/assets/icons/secrets/lounge/cats/bean-cat_01.png', width: 245, height: 125 },
   { src: '/assets/icons/secrets/lounge/cats/bean-cat_02.png', width: 235, height: 150 },
@@ -59,6 +66,7 @@ function specialCatVisual(name: SpecialCatName, size: 'mini' | 'cat'): MemberVis
   const dimensions = size === 'mini' ? MINI_CAT_SIZE : SPECIAL_CAT_SIZE;
   return staticVisual({
     src: `/assets/icons/secrets/lounge/cats/special/${name}_${size}.png`,
+    offSrc: size === 'mini' ? OFF_MINI_CAT : OFF_CAT,
     width: dimensions.width,
     height: dimensions.height,
   });
@@ -92,6 +100,7 @@ const JOHN_VISUAL: MemberVisual = {
   kind: 'animated',
   src: '/assets/icons/secrets/lounge/cats/special/john.gif',
   pauseSrc: JOHN_PAUSE,
+  offSrc: OFF_JOHN,
   iconSrc: JOHN_PAUSE,
   width: 505,
   height: 560,
@@ -107,6 +116,7 @@ const STAR_VISUAL: MemberVisual = {
   kind: 'animated',
   src: '/assets/icons/secrets/lounge/cats/special/star_gif.gif',
   pauseSrc: STAR_PAUSE,
+  offSrc: OFF_STAR,
   iconSrc: STAR_ICON,
   width: 568,
   height: 611,
@@ -122,6 +132,7 @@ const BEE_VISUAL: MemberVisual = {
   kind: 'animated',
   src: '/assets/icons/secrets/lounge/cats/special/bee-lady-bug_gif.gif',
   pauseSrc: BEE_PAUSE,
+  offSrc: OFF_BEE,
   iconSrc: BEE_ICON,
   width: 475,
   height: 565,
@@ -137,6 +148,7 @@ const REPT_VISUAL: MemberVisual = {
   kind: 'animated',
   src: '/assets/icons/secrets/lounge/cats/special/rept-clip_gif.gif',
   pauseSrc: REPT_PAUSE,
+  offSrc: OFF_REPT,
   iconSrc: REPT_ICON,
   width: 520,
   height: 540,
@@ -159,10 +171,16 @@ export function pickVariantIndex(id: string, variantCount: number): number {
   return (hash >>> 0) % variantCount;
 }
 
-function staticVisual(variant: { src: string; width: number; height: number }): MemberVisual {
+function staticVisual(variant: {
+  src: string;
+  offSrc: string;
+  width: number;
+  height: number;
+}): MemberVisual {
   return {
     kind: 'static',
     src: variant.src,
+    offSrc: variant.offSrc,
     iconSrc: variant.src,
     width: variant.width,
     height: variant.height,
@@ -190,7 +208,7 @@ export function resolveMemberVisual(
     }
     case MEMBER_MODE.BEAN_CAT: {
       const variant = BEAN_CAT_VARIANTS[pickVariantIndex(member.id, BEAN_CAT_VARIANTS.length)]!;
-      return staticVisual(variant);
+      return staticVisual({ ...variant, offSrc: OFF_CAT });
     }
     case MEMBER_MODE.MINI_CAT:
       return mappedSpecialCatVisual(member.id, 'mini');
