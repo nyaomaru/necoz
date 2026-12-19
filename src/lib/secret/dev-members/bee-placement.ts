@@ -1,17 +1,20 @@
-import { loungeFloorZIndex } from '~/lib/secret/dev-members/lounge-floor';
+import {
+  LOUNGE_NAMED_FLOOR_BOTTOM,
+  loungeFloorZIndex,
+} from '~/lib/secret/dev-members/lounge-floor';
 import { JOHN_MEMBER_SCALE } from '~/lib/secret/dev-members/member-scale';
 import type { LoungeMemberPlacement } from '~/lib/secret/dev-members/types';
 
 /**
- * Stationary Bee Ladybug spawn on the back of the lounge floor.
+ * Stationary Bee Ladybug spawn one step in front of the back lounge floor.
  * Displayed phone width is ~10.3% at native size; the mobile floor at bottom 27.2
  * is about 23.6–76.2%, and the egg flock starts near left 65.4.
- * Depth stays at the back edge so only the horizontal position is random.
+ * Depth stays one step in front of the back edge so only the horizontal position is random.
  */
 export const BEE_PLACE_BOUNDS = {
   leftMin: 28,
   leftMax: 50,
-  bottom: 27.2,
+  bottom: LOUNGE_NAMED_FLOOR_BOTTOM,
 } as const;
 
 /** Phone scene widths used to keep the back-row sprites from covering each other. */

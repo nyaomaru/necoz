@@ -1,16 +1,20 @@
 import { LOUNGE_BACK_PHONE_WIDTH } from '~/lib/secret/dev-members/bee-placement';
-import { loungeFloorZIndex } from '~/lib/secret/dev-members/lounge-floor';
+import {
+  LOUNGE_NAMED_FLOOR_BOTTOM,
+  loungeFloorZIndex,
+} from '~/lib/secret/dev-members/lounge-floor';
 import { JOHN_MEMBER_SCALE } from '~/lib/secret/dev-members/member-scale';
 import type { LoungeMemberPlacement } from '~/lib/secret/dev-members/types';
 
 /**
- * Back-floor span that can hold John, Star, Bee Ladybug, and ReptClip side by side.
+ * Floor span that can hold John, Star, Bee Ladybug, and ReptClip side by side.
+ * The row sits one egg-row step in front of the back floor line.
  * The right edge stays left of the phone egg flock, which starts near left 65.4.
  */
 export const LOUNGE_BACK_ROW = {
   leftMin: 24.2,
   rightMax: 64.2,
-  bottom: 27.2,
+  bottom: LOUNGE_NAMED_FLOOR_BOTTOM,
   gap: 1.2,
 } as const;
 

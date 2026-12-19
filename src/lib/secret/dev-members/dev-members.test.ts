@@ -25,6 +25,7 @@ import {
   STAR_MEMBER_ID,
   visibleMemberNickname,
 } from '~/lib/secret/dev-members';
+import { LOUNGE_BACK_FLOOR_BOTTOM, loungeFloorZIndex } from '~/lib/secret/dev-members/lounge-floor';
 
 describe('dev members dataset', () => {
   it('loads and validates every member from the JSON source of truth', () => {
@@ -441,38 +442,22 @@ describe('dev member visuals', () => {
         .filter((member) => member.mode === MEMBER_MODE.EGG)
         .map((member) => member.placement.bottom),
     );
-    expect(john!.placement.bottom).toBeGreaterThan(backEggBottom);
-    expect(star!.placement.bottom).toBeGreaterThan(backEggBottom);
-    expect(bee!.placement.bottom).toBeGreaterThan(backEggBottom);
-    expect(rept!.placement.bottom).toBeGreaterThan(backEggBottom);
-    expect(john!.placement.zIndex!).toBeLessThan(
-      Math.min(
-        ...lounge
-          .filter((member) => member.mode === MEMBER_MODE.EGG)
-          .map((member) => member.placement.zIndex ?? 0),
-      ),
-    );
-    expect(star!.placement.zIndex!).toBeLessThan(
-      Math.min(
-        ...lounge
-          .filter((member) => member.mode === MEMBER_MODE.EGG)
-          .map((member) => member.placement.zIndex ?? 0),
-      ),
-    );
-    expect(bee!.placement.zIndex!).toBeLessThan(
-      Math.min(
-        ...lounge
-          .filter((member) => member.mode === MEMBER_MODE.EGG)
-          .map((member) => member.placement.zIndex ?? 0),
-      ),
-    );
-    expect(rept!.placement.zIndex!).toBeLessThan(
-      Math.min(
-        ...lounge
-          .filter((member) => member.mode === MEMBER_MODE.EGG)
-          .map((member) => member.placement.zIndex ?? 0),
-      ),
-    );
+    expect(john!.placement.bottom).toBeLessThan(LOUNGE_BACK_FLOOR_BOTTOM);
+    expect(star!.placement.bottom).toBeLessThan(LOUNGE_BACK_FLOOR_BOTTOM);
+    expect(bee!.placement.bottom).toBeLessThan(LOUNGE_BACK_FLOOR_BOTTOM);
+    expect(rept!.placement.bottom).toBeLessThan(LOUNGE_BACK_FLOOR_BOTTOM);
+    expect(john!.placement.bottom).toBeLessThan(backEggBottom);
+    expect(star!.placement.bottom).toBeLessThan(backEggBottom);
+    expect(bee!.placement.bottom).toBeLessThan(backEggBottom);
+    expect(rept!.placement.bottom).toBeLessThan(backEggBottom);
+    expect(john!.placement.zIndex).toBe(loungeFloorZIndex(john!.placement.bottom));
+    expect(star!.placement.zIndex).toBe(loungeFloorZIndex(star!.placement.bottom));
+    expect(bee!.placement.zIndex).toBe(loungeFloorZIndex(bee!.placement.bottom));
+    expect(rept!.placement.zIndex).toBe(loungeFloorZIndex(rept!.placement.bottom));
+    expect(john!.placement.zIndex!).toBeGreaterThan(loungeFloorZIndex(LOUNGE_BACK_FLOOR_BOTTOM));
+    expect(star!.placement.zIndex!).toBeGreaterThan(loungeFloorZIndex(LOUNGE_BACK_FLOOR_BOTTOM));
+    expect(bee!.placement.zIndex!).toBeGreaterThan(loungeFloorZIndex(LOUNGE_BACK_FLOOR_BOTTOM));
+    expect(rept!.placement.zIndex!).toBeGreaterThan(loungeFloorZIndex(LOUNGE_BACK_FLOOR_BOTTOM));
   });
 
   it('places eggs on the floor with perspective scale and depth z-index', () => {

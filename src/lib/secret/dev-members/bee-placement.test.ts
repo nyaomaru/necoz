@@ -7,10 +7,10 @@ import {
   placeLoungeBee,
   placeLoungeBeeClearOf,
 } from '~/lib/secret/dev-members/bee-placement';
-import { loungeFloorZIndex } from '~/lib/secret/dev-members/lounge-floor';
+import { LOUNGE_BACK_FLOOR_BOTTOM, loungeFloorZIndex } from '~/lib/secret/dev-members/lounge-floor';
 
 describe('Bee Ladybug lounge placement', () => {
-  it('keeps Bee Ladybug on the back floor and only randomizes the horizontal position', () => {
+  it('keeps Bee Ladybug one step in front of the back floor and only randomizes the horizontal position', () => {
     const left = placeLoungeBee(() => 0);
     const right = placeLoungeBee(() => 1);
 
@@ -20,7 +20,7 @@ describe('Bee Ladybug lounge placement', () => {
     expect(right.bottom).toBe(BEE_PLACE_BOUNDS.bottom);
   });
 
-  it('keeps random spawns on the back floor and sorts Bee Ladybug by that depth', () => {
+  it('keeps random spawns one step in front of the back floor and sorts Bee Ladybug by that depth', () => {
     for (let index = 0; index < 24; index += 1) {
       const placement = placeLoungeBee();
       const left = Number.parseFloat(placement.left);
@@ -33,13 +33,12 @@ describe('Bee Ladybug lounge placement', () => {
     }
   });
 
-  it('sits further back than the egg flock and lets a closer cat paint in front', () => {
+  it('stands one step in front of the back floor and lets a closer cat paint in front', () => {
     const bee = placeLoungeBee(() => 0.5);
-    const backEggBottom = 26.76;
     const closerBottom = bee.bottom - 1;
 
-    expect(bee.bottom).toBeGreaterThan(backEggBottom);
-    expect(loungeFloorZIndex(backEggBottom)).toBeGreaterThan(bee.zIndex ?? 0);
+    expect(bee.bottom).toBeLessThan(LOUNGE_BACK_FLOOR_BOTTOM);
+    expect(bee.zIndex).toBeGreaterThan(loungeFloorZIndex(LOUNGE_BACK_FLOOR_BOTTOM));
     expect(loungeFloorZIndex(closerBottom)).toBeGreaterThan(bee.zIndex ?? 0);
   });
 
@@ -53,7 +52,8 @@ describe('Bee Ladybug lounge placement', () => {
     expect(BEE_PLACE_BOUNDS.leftMin).toBeGreaterThanOrEqual(phoneBackFloorLeft + 4);
     expect(BEE_PLACE_BOUNDS.leftMax + phoneWidthPct).toBeLessThanOrEqual(phoneBackFloorRight - 4);
     expect(BEE_PLACE_BOUNDS.leftMax + phoneWidthPct).toBeLessThanOrEqual(eggFlockLeft - 2);
-    expect(BEE_PLACE_BOUNDS.bottom).toBeGreaterThanOrEqual(27);
+    expect(BEE_PLACE_BOUNDS.bottom).toBeLessThan(LOUNGE_BACK_FLOOR_BOTTOM);
+    expect(BEE_PLACE_BOUNDS.bottom).toBeGreaterThan(24);
     expect(BEE_PLACE_BOUNDS.bottom + spriteHeightPct).toBeLessThanOrEqual(55);
   });
 

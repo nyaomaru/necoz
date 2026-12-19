@@ -1,16 +1,19 @@
-import { loungeFloorZIndex } from '~/lib/secret/dev-members/lounge-floor';
+import {
+  LOUNGE_NAMED_FLOOR_BOTTOM,
+  loungeFloorZIndex,
+} from '~/lib/secret/dev-members/lounge-floor';
 import type { LoungeMemberPlacement } from '~/lib/secret/dev-members/types';
 
 /**
- * Stationary Star spawn on the back of the lounge floor.
+ * Stationary Star spawn one step in front of the back lounge floor.
  * Displayed phone width is ~12.3% at native size; the mobile floor at bottom 27.2
  * is about 23.6–76.2%, and the egg flock starts near left 65.4.
- * Depth stays at the back edge so only the horizontal position is random.
+ * Depth stays one step in front of the back edge so only the horizontal position is random.
  */
 export const STAR_PLACE_BOUNDS = {
   leftMin: 28,
   leftMax: 50,
-  bottom: 27.2,
+  bottom: LOUNGE_NAMED_FLOOR_BOTTOM,
 } as const;
 
 export function placeLoungeStar(random: () => number = Math.random): LoungeMemberPlacement {
