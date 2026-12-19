@@ -233,11 +233,24 @@ describe('dev member visuals', () => {
     const john = lounge.find((member) => member.id === 'NCZ-000001');
     expect(john?.mode).toBe(MEMBER_MODE.JOHN);
     expect(john?.visual.src).toBe('/assets/icons/cats/special/john.gif');
-    expect(Number.parseFloat(john?.placement.left ?? '')).toBeGreaterThanOrEqual(18);
-    expect(Number.parseFloat(john?.placement.left ?? '')).toBeLessThanOrEqual(52);
-    expect(john?.placement.bottom).toBeGreaterThanOrEqual(8);
-    expect(john?.placement.bottom).toBeLessThanOrEqual(14);
+    expect(Number.parseFloat(john?.placement.left ?? '')).toBeGreaterThanOrEqual(28);
+    expect(Number.parseFloat(john?.placement.left ?? '')).toBeLessThanOrEqual(50);
+    expect(john?.placement.bottom).toBe(27.2);
+    expect(loungeMemberScale(john!.mode, john!.placement.scale ?? 1)).toBe(1.2);
     expect(john?.placement.zIndex).toBeGreaterThan(0);
+    const backEggBottom = Math.max(
+      ...lounge
+        .filter((member) => member.mode === MEMBER_MODE.EGG)
+        .map((member) => member.placement.bottom),
+    );
+    expect(john!.placement.bottom).toBeGreaterThan(backEggBottom);
+    expect(john!.placement.zIndex!).toBeLessThan(
+      Math.min(
+        ...lounge
+          .filter((member) => member.mode === MEMBER_MODE.EGG)
+          .map((member) => member.placement.zIndex ?? 0),
+      ),
+    );
   });
 
   it('places eggs on the floor with perspective scale and depth z-index', () => {

@@ -2,26 +2,24 @@ import { loungeFloorZIndex } from '~/lib/secret/dev-members/lounge-floor';
 import type { LoungeMemberPlacement } from '~/lib/secret/dev-members/types';
 
 /**
- * Stationary John spawn area on the lounge floor.
- * Phone sprite is ~11% wide; the mobile floor narrows toward the back
- * (~13–87% at bottom 15) and the egg flock starts near left 66.
- * These bounds keep the full sprite on the floor with room from doors,
- * walls, and eggs.
+ * Stationary John spawn on the back of the lounge floor.
+ * Displayed phone width is ~13.1% at 1.2×; the mobile floor at bottom 27.2
+ * is about 23.6–76.2%, and the egg flock starts near left 65.4.
+ * Depth stays at the back edge so only the horizontal position is random.
  */
 export const JOHN_PLACE_BOUNDS = {
-  leftMin: 18,
-  leftMax: 52,
-  bottomMin: 8,
-  bottomMax: 14,
+  leftMin: 28,
+  leftMax: 50,
+  bottom: 27.2,
 } as const;
 
 export function placeLoungeJohn(random: () => number = Math.random): LoungeMemberPlacement {
   const left = lerp(JOHN_PLACE_BOUNDS.leftMin, JOHN_PLACE_BOUNDS.leftMax, random());
-  const bottom = lerp(JOHN_PLACE_BOUNDS.bottomMin, JOHN_PLACE_BOUNDS.bottomMax, random());
+  const bottom = JOHN_PLACE_BOUNDS.bottom;
 
   return {
     left: `${left.toFixed(2)}%`,
-    bottom: Number(bottom.toFixed(2)),
+    bottom,
     scale: 1,
     zIndex: loungeFloorZIndex(bottom),
   };

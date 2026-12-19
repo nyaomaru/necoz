@@ -28,7 +28,11 @@ export {
   MINI_CAT_VARIANTS,
   SPECIAL_CAT_VARIANTS,
 } from '~/lib/secret/dev-members/visuals';
-export { loungeMemberScale, MINI_MEMBER_SCALE } from '~/lib/secret/dev-members/member-scale';
+export {
+  JOHN_MEMBER_SCALE,
+  loungeMemberScale,
+  MINI_MEMBER_SCALE,
+} from '~/lib/secret/dev-members/member-scale';
 export { placeLoungeMember } from '~/lib/secret/dev-members/placement';
 export {
   placeLoungeSpecial,
