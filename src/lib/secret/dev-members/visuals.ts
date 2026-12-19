@@ -125,9 +125,24 @@ const BEE_VISUAL: MemberVisual = {
   height: 565,
 };
 
+/** ReptClip is a mapped named member. */
+export const REPT_MEMBER_ID = 'NCZ-000004';
+
+const REPT_PAUSE = '/assets/icons/secrets/lounge/cats/rept-clip_pause.png';
+
+const REPT_VISUAL: MemberVisual = {
+  kind: 'animated',
+  src: '/assets/icons/secrets/lounge/cats/special/rept-clip_gif.gif',
+  pauseSrc: REPT_PAUSE,
+  iconSrc: REPT_PAUSE,
+  width: 520,
+  height: 540,
+};
+
 const NAMED_VISUALS: Readonly<Record<string, MemberVisual>> = {
   [STAR_MEMBER_ID]: STAR_VISUAL,
   [BEE_MEMBER_ID]: BEE_VISUAL,
+  [REPT_MEMBER_ID]: REPT_VISUAL,
 };
 
 /** Stable 0..n-1 pick from a member id (SSR-safe “random”). */

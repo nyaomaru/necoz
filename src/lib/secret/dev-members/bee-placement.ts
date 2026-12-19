@@ -19,6 +19,7 @@ export const LOUNGE_BACK_PHONE_WIDTH = {
   john: (505 / 4615) * 100 * JOHN_MEMBER_SCALE,
   star: (568 / 4615) * 100,
   bee: (475 / 4615) * 100,
+  rept: (520 / 4615) * 100,
 } as const;
 
 const BACK_CLEAR_GAP = 0.8;

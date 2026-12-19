@@ -1,16 +1,9 @@
 import rawMembers from '~/lib/secret/dev-members/dev-members.json';
-import {
-  LOUNGE_BACK_PHONE_WIDTH,
-  loungeBackSpritesOverlap,
-  placeLoungeBee,
-  placeLoungeBeeClearOf,
-} from '~/lib/secret/dev-members/bee-placement';
+import { placeLoungeBackRow } from '~/lib/secret/dev-members/back-row-placement';
 import { placeLoungeEggs } from '~/lib/secret/dev-members/egg-placement';
-import { placeLoungeJohn } from '~/lib/secret/dev-members/john-placement';
 import { loungeMemberScale } from '~/lib/secret/dev-members/member-scale';
 import { placeLoungeMember } from '~/lib/secret/dev-members/placement';
 import { placeLoungeSpecial } from '~/lib/secret/dev-members/special-placement';
-import { placeLoungeStar } from '~/lib/secret/dev-members/star-placement';
 import { MEMBER_MODE } from '~/lib/secret/dev-members/types';
 import type {
   DevMember,
@@ -20,6 +13,7 @@ import type {
 import { assertValidDevMembers } from '~/lib/secret/dev-members/validate';
 import {
   BEE_MEMBER_ID,
+  REPT_MEMBER_ID,
   resolveMemberVisual,
   STAR_MEMBER_ID,
 } from '~/lib/secret/dev-members/visuals';
@@ -40,6 +34,7 @@ export {
   SPECIAL_CAT_VARIANTS,
   STAR_MEMBER_ID,
   BEE_MEMBER_ID,
+  REPT_MEMBER_ID,
 } from '~/lib/secret/dev-members/visuals';
 export {
   JOHN_MEMBER_SCALE,
@@ -62,6 +57,14 @@ export {
   BEE_PLACE_BOUNDS,
   LOUNGE_BACK_PHONE_WIDTH,
 } from '~/lib/secret/dev-members/bee-placement';
+export {
+  placeLoungeBackRow,
+  loungeBackRowScale,
+  LOUNGE_BACK_DESKTOP_WIDTH,
+  LOUNGE_BACK_ROW,
+  LOUNGE_BACK_ROW_KEYS,
+  LOUNGE_BACK_ROW_SCALE,
+} from '~/lib/secret/dev-members/back-row-placement';
 export { visibleMemberNickname } from '~/lib/secret/dev-members/member-label';
 export { loungeFloorZIndex, LOUNGE_FLOOR_DEPTH } from '~/lib/secret/dev-members/lounge-floor';
 export {
@@ -112,6 +115,7 @@ export function getLoungeDevMembers(): readonly LoungeDevMember[] {
     .map((member) => member.id);
   const eggPlacements = placeLoungeEggs(eggIds);
   const eggPlacementById = new Map(eggIds.map((id, index) => [id, eggPlacements[index]!]));
+  const backRow = placeLoungeBackRow();
 
   const placed: LoungeDevMember[] = [];
 
@@ -123,14 +127,16 @@ export function getLoungeDevMembers(): readonly LoungeDevMember[] {
       member.mode === MEMBER_MODE.EGG
         ? (eggPlacementById.get(member.id) ?? { left: '50%', bottom: 8 })
         : member.mode === MEMBER_MODE.JOHN
-          ? placeLoungeJohn()
+          ? backRow.john
           : member.id === STAR_MEMBER_ID
-            ? placeLoungeStar()
+            ? backRow.star
             : member.id === BEE_MEMBER_ID
-              ? placeLoungeBee()
-              : member.mode === MEMBER_MODE.MINI_CAT || member.mode === MEMBER_MODE.SPECIAL_CAT
-                ? placeLoungeSpecial(visual.width * loungeMemberScale(member.mode))
-                : placeLoungeMember();
+              ? backRow.bee
+              : member.id === REPT_MEMBER_ID
+                ? backRow.rept
+                : member.mode === MEMBER_MODE.MINI_CAT || member.mode === MEMBER_MODE.SPECIAL_CAT
+                  ? placeLoungeSpecial(visual.width * loungeMemberScale(member.mode))
+                  : placeLoungeMember();
 
     placed.push({
       ...member,
@@ -139,27 +145,5 @@ export function getLoungeDevMembers(): readonly LoungeDevMember[] {
     });
   }
 
-  separateLoungeBee(placed);
   return placed;
-}
-
-function separateLoungeBee(placed: LoungeDevMember[]): void {
-  const john = placed.find((member) => member.mode === MEMBER_MODE.JOHN);
-  const star = placed.find((member) => member.id === STAR_MEMBER_ID);
-  const bee = placed.find((member) => member.id === BEE_MEMBER_ID);
-  if (!john || !star || !bee) return;
-
-  const occupied = [
-    { left: Number.parseFloat(john.placement.left), width: LOUNGE_BACK_PHONE_WIDTH.john },
-    { left: Number.parseFloat(star.placement.left), width: LOUNGE_BACK_PHONE_WIDTH.star },
-  ];
-  if (
-    loungeBackSpritesOverlap(
-      Number.parseFloat(bee.placement.left),
-      LOUNGE_BACK_PHONE_WIDTH.bee,
-      occupied,
-    )
-  ) {
-    bee.placement = placeLoungeBeeClearOf(occupied);
-  }
 }

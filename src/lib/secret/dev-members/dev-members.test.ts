@@ -18,7 +18,10 @@ import {
   SPECIAL_CAT_VARIANTS,
   BEE_MEMBER_ID,
   LOUNGE_BACK_PHONE_WIDTH,
+  LOUNGE_BACK_ROW,
+  LOUNGE_BACK_ROW_SCALE,
   loungeBackSpritesOverlap,
+  REPT_MEMBER_ID,
   STAR_MEMBER_ID,
   visibleMemberNickname,
 } from '~/lib/secret/dev-members';
@@ -238,9 +241,20 @@ describe('dev member visuals', () => {
     });
   });
 
+  it('maps ReptClip to the placed gif and pause assets', () => {
+    const visual = resolveMemberVisual({ id: REPT_MEMBER_ID, mode: MEMBER_MODE.NAMED });
+    expect(visual).toEqual({
+      kind: 'animated',
+      src: '/assets/icons/secrets/lounge/cats/special/rept-clip_gif.gif',
+      pauseSrc: '/assets/icons/secrets/lounge/cats/rept-clip_pause.png',
+      iconSrc: '/assets/icons/secrets/lounge/cats/rept-clip_pause.png',
+      width: 520,
+      height: 540,
+    });
+  });
+
   it('returns null for named members without a visual mapping yet', () => {
     expect(resolveMemberVisual({ id: 'star123', mode: MEMBER_MODE.NAMED })).toBeNull();
-    expect(resolveMemberVisual({ id: 'NCZ-000004', mode: MEMBER_MODE.NAMED })).toBeNull();
   });
 
   it('only places members with visuals in the lounge roster', () => {
@@ -249,7 +263,7 @@ describe('dev member visuals', () => {
     expect(lounge.every((member) => member.visual && member.placement)).toBe(true);
     expect(
       lounge.filter((member) => member.mode === MEMBER_MODE.NAMED).map((member) => member.id),
-    ).toEqual([STAR_MEMBER_ID, BEE_MEMBER_ID]);
+    ).toEqual([STAR_MEMBER_ID, BEE_MEMBER_ID, REPT_MEMBER_ID]);
 
     const earlGrey = lounge.find((member) => member.id === 'NCZ-000005');
     expect(earlGrey?.mode).toBe(MEMBER_MODE.SPECIAL_CAT);
@@ -266,47 +280,131 @@ describe('dev member visuals', () => {
     const john = lounge.find((member) => member.id === 'NCZ-000001');
     expect(john?.mode).toBe(MEMBER_MODE.JOHN);
     expect(john?.visual.src).toBe('/assets/icons/secrets/lounge/cats/special/john.gif');
-    expect(Number.parseFloat(john?.placement.left ?? '')).toBeGreaterThanOrEqual(28);
-    expect(Number.parseFloat(john?.placement.left ?? '')).toBeLessThanOrEqual(50);
-    expect(john?.placement.bottom).toBe(27.2);
-    expect(loungeMemberScale(john!.mode, john!.placement.scale ?? 1)).toBe(1.1);
+    expect(Number.parseFloat(john?.placement.left ?? '')).toBeGreaterThanOrEqual(
+      LOUNGE_BACK_ROW.leftMin,
+    );
+    expect(
+      Number.parseFloat(john?.placement.left ?? '') +
+        LOUNGE_BACK_PHONE_WIDTH.john * LOUNGE_BACK_ROW_SCALE,
+    ).toBeLessThanOrEqual(LOUNGE_BACK_ROW.rightMax + 0.02);
+    expect(john?.placement.bottom).toBe(LOUNGE_BACK_ROW.bottom);
+    expect(john?.placement.scale).toBe(LOUNGE_BACK_ROW_SCALE);
+    expect(loungeMemberScale(john!.mode, john!.placement.scale ?? 1)).toBeCloseTo(
+      LOUNGE_BACK_ROW_SCALE * 1.1,
+    );
     expect(john?.placement.zIndex).toBeGreaterThan(0);
 
     const star = lounge.find((member) => member.id === STAR_MEMBER_ID);
     expect(star?.mode).toBe(MEMBER_MODE.NAMED);
     expect(star?.visual.src).toBe('/assets/icons/secrets/lounge/cats/special/star_gif.gif');
-    expect(Number.parseFloat(star?.placement.left ?? '')).toBeGreaterThanOrEqual(28);
-    expect(Number.parseFloat(star?.placement.left ?? '')).toBeLessThanOrEqual(50);
-    expect(star?.placement.bottom).toBe(27.2);
-    expect(loungeMemberScale(star!.mode, star!.placement.scale ?? 1)).toBe(1);
+    expect(Number.parseFloat(star?.placement.left ?? '')).toBeGreaterThanOrEqual(
+      LOUNGE_BACK_ROW.leftMin,
+    );
+    expect(
+      Number.parseFloat(star?.placement.left ?? '') +
+        LOUNGE_BACK_PHONE_WIDTH.star * LOUNGE_BACK_ROW_SCALE,
+    ).toBeLessThanOrEqual(LOUNGE_BACK_ROW.rightMax + 0.02);
+    expect(star?.placement.bottom).toBe(LOUNGE_BACK_ROW.bottom);
+    expect(star?.placement.scale).toBe(LOUNGE_BACK_ROW_SCALE);
+    expect(loungeMemberScale(star!.mode, star!.placement.scale ?? 1)).toBe(LOUNGE_BACK_ROW_SCALE);
     expect(star?.placement.zIndex).toBe(john?.placement.zIndex);
 
     const bee = lounge.find((member) => member.id === BEE_MEMBER_ID);
     expect(bee?.mode).toBe(MEMBER_MODE.NAMED);
     expect(bee?.visual.src).toBe('/assets/icons/secrets/lounge/cats/special/bee-lady-bug_gif.gif');
-    expect(Number.parseFloat(bee?.placement.left ?? '')).toBeGreaterThanOrEqual(28);
+    expect(Number.parseFloat(bee?.placement.left ?? '')).toBeGreaterThanOrEqual(
+      LOUNGE_BACK_ROW.leftMin,
+    );
     expect(
-      Number.parseFloat(bee?.placement.left ?? '') + LOUNGE_BACK_PHONE_WIDTH.bee,
-    ).toBeLessThanOrEqual(72.2);
-    expect(bee?.placement.bottom).toBe(27.2);
-    expect(loungeMemberScale(bee!.mode, bee!.placement.scale ?? 1)).toBe(1);
+      Number.parseFloat(bee?.placement.left ?? '') +
+        LOUNGE_BACK_PHONE_WIDTH.bee * LOUNGE_BACK_ROW_SCALE,
+    ).toBeLessThanOrEqual(LOUNGE_BACK_ROW.rightMax + 0.02);
+    expect(bee?.placement.bottom).toBe(LOUNGE_BACK_ROW.bottom);
+    expect(bee?.placement.scale).toBe(LOUNGE_BACK_ROW_SCALE);
+    expect(loungeMemberScale(bee!.mode, bee!.placement.scale ?? 1)).toBe(LOUNGE_BACK_ROW_SCALE);
     expect(bee?.placement.zIndex).toBe(john?.placement.zIndex);
+
+    const rept = lounge.find((member) => member.id === REPT_MEMBER_ID);
+    expect(rept?.mode).toBe(MEMBER_MODE.NAMED);
+    expect(rept?.visual.src).toBe('/assets/icons/secrets/lounge/cats/special/rept-clip_gif.gif');
+    expect(Number.parseFloat(rept?.placement.left ?? '')).toBeGreaterThanOrEqual(
+      LOUNGE_BACK_ROW.leftMin,
+    );
     expect(
-      loungeBackSpritesOverlap(
-        Number.parseFloat(bee!.placement.left),
-        LOUNGE_BACK_PHONE_WIDTH.bee,
-        [
-          {
-            left: Number.parseFloat(john!.placement.left),
-            width: LOUNGE_BACK_PHONE_WIDTH.john,
-          },
-          {
-            left: Number.parseFloat(star!.placement.left),
-            width: LOUNGE_BACK_PHONE_WIDTH.star,
-          },
-        ],
-      ),
-    ).toBe(false);
+      Number.parseFloat(rept?.placement.left ?? '') +
+        LOUNGE_BACK_PHONE_WIDTH.rept * LOUNGE_BACK_ROW_SCALE,
+    ).toBeLessThanOrEqual(LOUNGE_BACK_ROW.rightMax + 0.02);
+    expect(rept?.placement.bottom).toBe(LOUNGE_BACK_ROW.bottom);
+    expect(rept?.placement.scale).toBe(LOUNGE_BACK_ROW_SCALE);
+    expect(loungeMemberScale(rept!.mode, rept!.placement.scale ?? 1)).toBe(LOUNGE_BACK_ROW_SCALE);
+    expect(rept?.placement.zIndex).toBe(john?.placement.zIndex);
+
+    const backRow = [
+      {
+        left: Number.parseFloat(john!.placement.left),
+        width: LOUNGE_BACK_PHONE_WIDTH.john * LOUNGE_BACK_ROW_SCALE,
+      },
+      {
+        left: Number.parseFloat(star!.placement.left),
+        width: LOUNGE_BACK_PHONE_WIDTH.star * LOUNGE_BACK_ROW_SCALE,
+      },
+      {
+        left: Number.parseFloat(bee!.placement.left),
+        width: LOUNGE_BACK_PHONE_WIDTH.bee * LOUNGE_BACK_ROW_SCALE,
+      },
+      {
+        left: Number.parseFloat(rept!.placement.left),
+        width: LOUNGE_BACK_PHONE_WIDTH.rept * LOUNGE_BACK_ROW_SCALE,
+      },
+    ];
+    for (const member of backRow) {
+      expect(
+        loungeBackSpritesOverlap(
+          member.left,
+          member.width,
+          backRow.filter((other) => other !== member),
+        ),
+      ).toBe(false);
+    }
+
+    for (let index = 0; index < 24; index += 1) {
+      const rerolled = getLoungeDevMembers();
+      const rerolledBack = [
+        {
+          left: Number.parseFloat(
+            rerolled.find((member) => member.mode === MEMBER_MODE.JOHN)!.placement.left,
+          ),
+          width: LOUNGE_BACK_PHONE_WIDTH.john * LOUNGE_BACK_ROW_SCALE,
+        },
+        {
+          left: Number.parseFloat(
+            rerolled.find((member) => member.id === STAR_MEMBER_ID)!.placement.left,
+          ),
+          width: LOUNGE_BACK_PHONE_WIDTH.star * LOUNGE_BACK_ROW_SCALE,
+        },
+        {
+          left: Number.parseFloat(
+            rerolled.find((member) => member.id === BEE_MEMBER_ID)!.placement.left,
+          ),
+          width: LOUNGE_BACK_PHONE_WIDTH.bee * LOUNGE_BACK_ROW_SCALE,
+        },
+        {
+          left: Number.parseFloat(
+            rerolled.find((member) => member.id === REPT_MEMBER_ID)!.placement.left,
+          ),
+          width: LOUNGE_BACK_PHONE_WIDTH.rept * LOUNGE_BACK_ROW_SCALE,
+        },
+      ];
+      for (const member of rerolledBack) {
+        expect(
+          loungeBackSpritesOverlap(
+            member.left,
+            member.width,
+            rerolledBack.filter((other) => other !== member),
+          ),
+        ).toBe(false);
+      }
+    }
 
     const backEggBottom = Math.max(
       ...lounge
@@ -316,6 +414,7 @@ describe('dev member visuals', () => {
     expect(john!.placement.bottom).toBeGreaterThan(backEggBottom);
     expect(star!.placement.bottom).toBeGreaterThan(backEggBottom);
     expect(bee!.placement.bottom).toBeGreaterThan(backEggBottom);
+    expect(rept!.placement.bottom).toBeGreaterThan(backEggBottom);
     expect(john!.placement.zIndex!).toBeLessThan(
       Math.min(
         ...lounge
@@ -331,6 +430,13 @@ describe('dev member visuals', () => {
       ),
     );
     expect(bee!.placement.zIndex!).toBeLessThan(
+      Math.min(
+        ...lounge
+          .filter((member) => member.mode === MEMBER_MODE.EGG)
+          .map((member) => member.placement.zIndex ?? 0),
+      ),
+    );
+    expect(rept!.placement.zIndex!).toBeLessThan(
       Math.min(
         ...lounge
           .filter((member) => member.mode === MEMBER_MODE.EGG)
