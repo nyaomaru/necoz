@@ -1,4 +1,3 @@
-import { BEAN_CAT_BOUNDS } from '~/lib/secret/dev-members/bean-cat-wander';
 import { loungeFloorZIndex } from '~/lib/secret/dev-members/lounge-floor';
 import type { LoungeMemberPlacement } from '~/lib/secret/dev-members/types';
 
@@ -24,8 +23,7 @@ export function placeLoungeJohn(random: () => number = Math.random): LoungeMembe
     left: `${left.toFixed(2)}%`,
     bottom: Number(bottom.toFixed(2)),
     scale: 1,
-    // Stay clickable when wandering bean-cats overlap the welcome sprite.
-    zIndex: Math.max(loungeFloorZIndex(bottom), loungeFloorZIndex(BEAN_CAT_BOUNDS.bottomMin) + 1),
+    zIndex: loungeFloorZIndex(bottom),
   };
 }
 

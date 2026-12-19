@@ -27,9 +27,9 @@ const CAT_WIDTH = 585;
 const MINI_WIDTH = 625;
 
 describe('special cat wander', () => {
-  it('moves mode 3 three times and mode 4 five times farther than the baseline hop', () => {
-    expect(MINI_CAT_STEP_PERCENT).toBe(4.5);
-    expect(SPECIAL_CAT_STEP_PERCENT).toBe(7.5);
+  it('moves mode 3 and mode 4 half as far as the previous enlarged hops', () => {
+    expect(MINI_CAT_STEP_PERCENT).toBe(2.25);
+    expect(SPECIAL_CAT_STEP_PERCENT).toBe(3.75);
     expect(specialCatStepPercent(MEMBER_MODE.MINI_CAT)).toBe(MINI_CAT_STEP_PERCENT);
     expect(specialCatStepPercent(MEMBER_MODE.SPECIAL_CAT)).toBe(SPECIAL_CAT_STEP_PERCENT);
   });

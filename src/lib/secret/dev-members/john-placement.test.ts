@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { BEAN_CAT_BOUNDS } from '~/lib/secret/dev-members/bean-cat-wander';
 import { JOHN_PLACE_BOUNDS, placeLoungeJohn } from '~/lib/secret/dev-members/john-placement';
 import { loungeFloorZIndex } from '~/lib/secret/dev-members/lounge-floor';
 
@@ -15,7 +14,7 @@ describe('John lounge placement', () => {
     expect(backRight.bottom).toBe(JOHN_PLACE_BOUNDS.bottomMax);
   });
 
-  it('keeps random spawns inside the inset floor and clickable over bean-cats', () => {
+  it('keeps random spawns inside the inset floor and sorts John by floor depth', () => {
     for (let index = 0; index < 24; index += 1) {
       const placement = placeLoungeJohn();
       const left = Number.parseFloat(placement.left);
@@ -25,8 +24,15 @@ describe('John lounge placement', () => {
       expect(placement.bottom).toBeGreaterThanOrEqual(JOHN_PLACE_BOUNDS.bottomMin);
       expect(placement.bottom).toBeLessThanOrEqual(JOHN_PLACE_BOUNDS.bottomMax);
       expect(placement.scale).toBe(1);
-      expect(placement.zIndex).toBeGreaterThan(loungeFloorZIndex(BEAN_CAT_BOUNDS.bottomMin));
+      expect(placement.zIndex).toBe(loungeFloorZIndex(placement.bottom));
     }
+  });
+
+  it('lets a closer cat paint in front of John', () => {
+    const john = placeLoungeJohn(() => 0.5);
+    const closerBottom = john.bottom - 1;
+
+    expect(loungeFloorZIndex(closerBottom)).toBeGreaterThan(john.zIndex ?? 0);
   });
 
   it('leaves margin so the phone sprite stays inside the room and off the eggs', () => {

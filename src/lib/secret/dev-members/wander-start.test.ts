@@ -27,14 +27,15 @@ describe('lounge cat wander start', () => {
   });
 
   it('keeps first steps apart even when the random draws are close', () => {
-    const count = 22;
-    const delays = randomWanderStartDelays(count, LOUNGE_CAT_START_WINDOW_MS, () => 0.5);
-    const sorted = [...delays].sort((left, right) => left - right);
-    const slotMs = LOUNGE_CAT_START_WINDOW_MS / count;
-    const minGap = slotMs * 0.4;
+    for (const count of [6, 16, 22]) {
+      const delays = randomWanderStartDelays(count, LOUNGE_CAT_START_WINDOW_MS, () => 0.5);
+      const sorted = [...delays].sort((left, right) => left - right);
+      const slotMs = LOUNGE_CAT_START_WINDOW_MS / count;
+      const minGap = slotMs * 0.4;
 
-    for (let index = 1; index < sorted.length; index += 1) {
-      expect(sorted[index]! - sorted[index - 1]!).toBeGreaterThanOrEqual(minGap - 0.001);
+      for (let index = 1; index < sorted.length; index += 1) {
+        expect(sorted[index]! - sorted[index - 1]!).toBeGreaterThanOrEqual(minGap - 0.001);
+      }
     }
   });
 

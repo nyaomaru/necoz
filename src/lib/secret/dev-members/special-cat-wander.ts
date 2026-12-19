@@ -15,11 +15,11 @@ export const SPECIAL_CAT_WANDER_BOUNDS = {
 /** Bean-cat hop length, used as the baseline for the larger special-cat steps. */
 const BASE_CAT_STEP_PERCENT = 1.5;
 
-/** Mode 3 hop is 3 times the baseline walk step. */
-export const MINI_CAT_STEP_PERCENT = BASE_CAT_STEP_PERCENT * 3;
+/** Mode 3 hop is half of the earlier 3x walk step. */
+export const MINI_CAT_STEP_PERCENT = BASE_CAT_STEP_PERCENT * 1.5;
 
-/** Mode 4 hop is 5 times the baseline walk step. */
-export const SPECIAL_CAT_STEP_PERCENT = BASE_CAT_STEP_PERCENT * 5;
+/** Mode 4 hop is half of the earlier 5x walk step. */
+export const SPECIAL_CAT_STEP_PERCENT = BASE_CAT_STEP_PERCENT * 2.5;
 
 export function specialCatStepPercent(mode: number): number {
   return mode === MEMBER_MODE.MINI_CAT ? MINI_CAT_STEP_PERCENT : SPECIAL_CAT_STEP_PERCENT;
