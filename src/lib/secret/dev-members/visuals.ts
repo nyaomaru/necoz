@@ -100,13 +100,14 @@ const JOHN_VISUAL: MemberVisual = {
 /** Star is a mapped named member; other unmapped named members stay data-only. */
 export const STAR_MEMBER_ID = 'NCZ-000002';
 
-const STAR_PAUSE = '/assets/icons/secrets/lounge/cats/star_pause.png';
+const STAR_PAUSE = '/assets/icons/secrets/lounge/cats/special/STAR_pause.png';
+const STAR_ICON = '/assets/icons/secrets/lounge/cats/star_pause.png';
 
 const STAR_VISUAL: MemberVisual = {
   kind: 'animated',
   src: '/assets/icons/secrets/lounge/cats/special/star_gif.gif',
   pauseSrc: STAR_PAUSE,
-  iconSrc: STAR_PAUSE,
+  iconSrc: STAR_ICON,
   width: 568,
   height: 611,
 };
@@ -114,13 +115,14 @@ const STAR_VISUAL: MemberVisual = {
 /** Bee Ladybug is a mapped named member. */
 export const BEE_MEMBER_ID = 'NCZ-000003';
 
-const BEE_PAUSE = '/assets/icons/secrets/lounge/cats/bee-lady-bug_pause.png';
+const BEE_PAUSE = '/assets/icons/secrets/lounge/cats/special/bee-lady-bug_pause.png';
+const BEE_ICON = '/assets/icons/secrets/lounge/cats/bee-lady-bug_pause.png';
 
 const BEE_VISUAL: MemberVisual = {
   kind: 'animated',
   src: '/assets/icons/secrets/lounge/cats/special/bee-lady-bug_gif.gif',
   pauseSrc: BEE_PAUSE,
-  iconSrc: BEE_PAUSE,
+  iconSrc: BEE_ICON,
   width: 475,
   height: 565,
 };
@@ -128,13 +130,14 @@ const BEE_VISUAL: MemberVisual = {
 /** ReptClip is a mapped named member. */
 export const REPT_MEMBER_ID = 'NCZ-000004';
 
-const REPT_PAUSE = '/assets/icons/secrets/lounge/cats/rept-clip_pause.png';
+const REPT_PAUSE = '/assets/icons/secrets/lounge/cats/special/rept_clip_pause.png';
+const REPT_ICON = '/assets/icons/secrets/lounge/cats/rept-clip_pause.png';
 
 const REPT_VISUAL: MemberVisual = {
   kind: 'animated',
   src: '/assets/icons/secrets/lounge/cats/special/rept-clip_gif.gif',
   pauseSrc: REPT_PAUSE,
-  iconSrc: REPT_PAUSE,
+  iconSrc: REPT_ICON,
   width: 520,
   height: 540,
 };
