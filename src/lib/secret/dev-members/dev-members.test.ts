@@ -50,6 +50,40 @@ describe('dev members dataset', () => {
     }
   });
 
+  it('rejects invalid members and duplicate ids', () => {
+    const egg = {
+      id: 'egg-member',
+      name: 'Egg',
+      link: 'https://dev.to/eggmember',
+      mode: MEMBER_MODE.EGG,
+      egg: 'egg',
+      note: 'An egg.',
+    };
+    const named = {
+      id: 'named-member',
+      name: 'Named',
+      nickname: 'Named Cat',
+      link: 'https://dev.to/namedmember',
+      mode: MEMBER_MODE.NAMED,
+      note: 'A named cat.',
+    };
+
+    expect(() => assertValidDevMembers({})).toThrow('dev-members.json must be an array');
+    expect(() => assertValidDevMembers([{ ...egg, id: '' }])).toThrow(
+      'Invalid DEV member at index 0',
+    );
+    expect(() => assertValidDevMembers([{ ...egg, egg: undefined }])).toThrow(
+      'Invalid DEV member at index 0',
+    );
+    expect(() => assertValidDevMembers([{ ...named, nickname: undefined }])).toThrow(
+      'Invalid DEV member at index 0',
+    );
+    expect(() => assertValidDevMembers([egg, { ...egg }])).toThrow(
+      'Duplicate DEV member id: egg-member',
+    );
+    expect(assertValidDevMembers([egg, named])).toEqual([egg, named]);
+  });
+
   it('requires DEV profile URLs', () => {
     expect(isDevProfileUrl('https://dev.to/nyaomaru')).toBe(true);
     expect(isDevProfileUrl('https://dev.to/aditya_sorathiya_069252f4')).toBe(true);

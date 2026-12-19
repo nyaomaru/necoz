@@ -1,56 +1,72 @@
 import {
+  and,
+  define,
+  isArray,
+  isString,
+  oneOfValues,
+  optional,
+  optionalKey,
+  predicateToRefine,
+  struct,
+} from 'is-kit';
+
+import {
   EGG_VARIANTS,
   MEMBER_MODE,
   NICKNAME_MEMBER_MODES,
   type DevMember,
-  type EggVariant,
-  type MemberMode,
 } from '~/lib/secret/dev-members/types';
 
-const MEMBER_MODES = new Set<MemberMode>(Object.values(MEMBER_MODE));
-const EGG_VARIANT_SET = new Set<string>(EGG_VARIANTS);
 const DEV_PROFILE_URL = /^https:\/\/dev\.to\/[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?$/;
 
-export const isMemberMode = (value: unknown): value is MemberMode =>
-  typeof value === 'number' && MEMBER_MODES.has(value as MemberMode);
+const isNonEmptyString = and(
+  isString,
+  predicateToRefine<string>((value) => value.length > 0),
+);
 
-export const isEggVariant = (value: unknown): value is EggVariant =>
-  typeof value === 'string' && EGG_VARIANT_SET.has(value);
+export const isMemberMode = oneOfValues(
+  MEMBER_MODE.EGG,
+  MEMBER_MODE.BEAN_CAT,
+  MEMBER_MODE.MINI_CAT,
+  MEMBER_MODE.SPECIAL_CAT,
+  MEMBER_MODE.NAMED,
+  MEMBER_MODE.JOHN,
+);
 
-export const isDevProfileUrl = (value: unknown): value is string =>
-  typeof value === 'string' && DEV_PROFILE_URL.test(value);
+export const isEggVariant = oneOfValues(EGG_VARIANTS);
 
-export const isDevMember = (value: unknown): value is DevMember => {
-  if (!value || typeof value !== 'object') return false;
-  const member = value as Record<string, unknown>;
-  if (
-    typeof member.id !== 'string' ||
-    member.id.length === 0 ||
-    typeof member.name !== 'string' ||
-    member.name.length === 0 ||
-    !isDevProfileUrl(member.link) ||
-    !isMemberMode(member.mode) ||
-    typeof member.note !== 'string' ||
-    member.note.length === 0
-  ) {
+export const isDevProfileUrl = define<string>(
+  (value) => isString(value) && DEV_PROFILE_URL.test(value),
+);
+
+const isDevMemberShape = struct({
+  id: isNonEmptyString,
+  name: isNonEmptyString,
+  link: isDevProfileUrl,
+  mode: isMemberMode,
+  note: isNonEmptyString,
+  egg: optionalKey(optional(isEggVariant)),
+  nickname: optionalKey(optional(isNonEmptyString)),
+});
+
+export const isDevMember = define<DevMember>((value) => {
+  if (!isDevMemberShape(value)) return false;
+
+  if (value.mode === MEMBER_MODE.EGG) {
+    if (!isEggVariant(value.egg)) return false;
+  } else if (value.egg !== undefined) {
     return false;
   }
 
-  if (member.mode === MEMBER_MODE.EGG) {
-    if (!isEggVariant(member.egg)) return false;
-  } else if (member.egg !== undefined) {
-    return false;
+  if (NICKNAME_MEMBER_MODES.has(value.mode)) {
+    return isNonEmptyString(value.nickname);
   }
 
-  if (NICKNAME_MEMBER_MODES.has(member.mode)) {
-    return typeof member.nickname === 'string' && member.nickname.length > 0;
-  }
-
-  return member.nickname === undefined;
-};
+  return value.nickname === undefined;
+});
 
 export function assertValidDevMembers(raw: unknown): DevMember[] {
-  if (!Array.isArray(raw)) {
+  if (!isArray(raw)) {
     throw new Error('dev-members.json must be an array');
   }
 
