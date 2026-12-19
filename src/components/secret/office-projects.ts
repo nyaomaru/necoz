@@ -14,7 +14,7 @@ export type OfficeProject = {
   href?: string;
   iconWidth?: number;
   iconHeight?: number;
-  /** Footer / dialog icon path. Defaults to secret-office-${slug}-icon.png. */
+  /** Footer / dialog icon path. Defaults to /assets/icons/secrets/office/secret-office-${slug}-icon.png. */
   iconSrc?: string;
   zIndex?: number;
 };
@@ -124,7 +124,7 @@ export const officeProjects: OfficeProject[] = [
     description:
       'Take a quick break at the desk and jump through the tiny Run Away From Work browser game.',
     href: 'https://nyaomaru-portfolio.vercel.app/game',
-    iconSrc: '/assets/icons/secret-office-nyaomaru-game.png',
+    iconSrc: '/assets/icons/secrets/office/secret-office-nyaomaru-game.png',
     iconWidth: 2636,
     iconHeight: 1776,
   },

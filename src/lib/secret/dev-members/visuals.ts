@@ -5,12 +5,12 @@ import {
   type MemberVisual,
 } from '~/lib/secret/dev-members/types';
 
-const EGG_PAUSE = '/assets/icons/cats/egg_pause.png';
+const EGG_PAUSE = '/assets/icons/secrets/lounge/cats/egg_pause.png';
 
 const EGG_VISUALS: Record<EggVariant, MemberVisual> = {
   egg: {
     kind: 'animated',
-    src: '/assets/icons/cats/egg_gif.gif',
+    src: '/assets/icons/secrets/lounge/cats/egg_gif.gif',
     pauseSrc: EGG_PAUSE,
     iconSrc: EGG_PAUSE,
     width: 280,
@@ -18,7 +18,7 @@ const EGG_VISUALS: Record<EggVariant, MemberVisual> = {
   },
   'egg-01': {
     kind: 'animated',
-    src: '/assets/icons/cats/egg-01_gif.gif',
+    src: '/assets/icons/secrets/lounge/cats/egg-01_gif.gif',
     pauseSrc: EGG_PAUSE,
     iconSrc: EGG_PAUSE,
     width: 280,
@@ -26,7 +26,7 @@ const EGG_VISUALS: Record<EggVariant, MemberVisual> = {
   },
   'egg-02': {
     kind: 'animated',
-    src: '/assets/icons/cats/egg-02_gif.gif',
+    src: '/assets/icons/secrets/lounge/cats/egg-02_gif.gif',
     pauseSrc: EGG_PAUSE,
     iconSrc: EGG_PAUSE,
     width: 280,
@@ -34,7 +34,7 @@ const EGG_VISUALS: Record<EggVariant, MemberVisual> = {
   },
   'egg-03': {
     kind: 'animated',
-    src: '/assets/icons/cats/egg-03_gif.gif',
+    src: '/assets/icons/secrets/lounge/cats/egg-03_gif.gif',
     pauseSrc: EGG_PAUSE,
     iconSrc: EGG_PAUSE,
     width: 280,
@@ -43,10 +43,10 @@ const EGG_VISUALS: Record<EggVariant, MemberVisual> = {
 };
 
 const BEAN_CAT_VARIANTS = [
-  { src: '/assets/icons/cats/bean-cat_01.png', width: 245, height: 125 },
-  { src: '/assets/icons/cats/bean-cat_02.png', width: 235, height: 150 },
-  { src: '/assets/icons/cats/bean-cat_03.png', width: 285, height: 135 },
-  { src: '/assets/icons/cats/bean-cat_04.png', width: 230, height: 130 },
+  { src: '/assets/icons/secrets/lounge/cats/bean-cat_01.png', width: 245, height: 125 },
+  { src: '/assets/icons/secrets/lounge/cats/bean-cat_02.png', width: 235, height: 150 },
+  { src: '/assets/icons/secrets/lounge/cats/bean-cat_03.png', width: 285, height: 135 },
+  { src: '/assets/icons/secrets/lounge/cats/bean-cat_04.png', width: 230, height: 130 },
 ] as const;
 
 const SPECIAL_CAT_NAMES = ['earl-gray', 'fire', 'ninja', 'passion', 'quantum', 'whale'] as const;
@@ -58,20 +58,20 @@ const SPECIAL_CAT_SIZE = { width: 585, height: 440 } as const;
 function specialCatVisual(name: SpecialCatName, size: 'mini' | 'cat'): MemberVisual {
   const dimensions = size === 'mini' ? MINI_CAT_SIZE : SPECIAL_CAT_SIZE;
   return staticVisual({
-    src: `/assets/icons/cats/special/${name}_${size}.png`,
+    src: `/assets/icons/secrets/lounge/cats/special/${name}_${size}.png`,
     width: dimensions.width,
     height: dimensions.height,
   });
 }
 
 export const MINI_CAT_VARIANTS = SPECIAL_CAT_NAMES.map((name) => ({
-  src: `/assets/icons/cats/special/${name}_mini.png`,
+  src: `/assets/icons/secrets/lounge/cats/special/${name}_mini.png`,
   width: MINI_CAT_SIZE.width,
   height: MINI_CAT_SIZE.height,
 }));
 
 export const SPECIAL_CAT_VARIANTS = SPECIAL_CAT_NAMES.map((name) => ({
-  src: `/assets/icons/cats/special/${name}_cat.png`,
+  src: `/assets/icons/secrets/lounge/cats/special/${name}_cat.png`,
   width: SPECIAL_CAT_SIZE.width,
   height: SPECIAL_CAT_SIZE.height,
 }));
@@ -86,11 +86,11 @@ export const MEMBER_SPECIAL_CAT: Readonly<Record<string, SpecialCatName>> = {
   'NCZ-000011': 'ninja',
 };
 
-const JOHN_PAUSE = '/assets/icons/cats/john_pause.png';
+const JOHN_PAUSE = '/assets/icons/secrets/lounge/cats/john_pause.png';
 
 const JOHN_VISUAL: MemberVisual = {
   kind: 'animated',
-  src: '/assets/icons/cats/special/john.gif',
+  src: '/assets/icons/secrets/lounge/cats/special/john.gif',
   pauseSrc: JOHN_PAUSE,
   iconSrc: JOHN_PAUSE,
   width: 505,
