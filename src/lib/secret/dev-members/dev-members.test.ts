@@ -154,6 +154,10 @@ describe('dev member visuals', () => {
     expect(visual).toEqual(again);
     expect(visual?.kind).toBe('static');
     expect(visual?.src).toBe('/assets/icons/secrets/lounge/cats/special/ninja_mini.png');
+    expect(visual?.leftSrc).toBe('/assets/icons/secrets/lounge/cats/special/ninja_mini_left.png');
+    expect(visual?.offLeftSrc).toBe(
+      '/assets/icons/secrets/lounge/cats/special/off_mini-cat_left.png',
+    );
     expect(visual?.width).toBe(625);
     expect(visual?.height).toBe(415);
     expect(loungeMemberScale(MEMBER_MODE.MINI_CAT)).toBe(MINI_MEMBER_SCALE);
@@ -182,6 +186,10 @@ describe('dev member visuals', () => {
     const visual = resolveMemberVisual({ id: 'NCZ-000005', mode: MEMBER_MODE.SPECIAL_CAT });
     expect(visual?.kind).toBe('static');
     expect(visual?.src).toBe('/assets/icons/secrets/lounge/cats/special/earl-gray_cat.png');
+    expect(visual?.leftSrc).toBe(
+      '/assets/icons/secrets/lounge/cats/special/earl-gray_cat_left.png',
+    );
+    expect(visual?.offLeftSrc).toBe('/assets/icons/secrets/lounge/cats/special/off_cat_left.png');
     expect(visual?.width).toBe(585);
     expect(visual?.height).toBe(440);
     expect(loungeMemberScale(MEMBER_MODE.SPECIAL_CAT)).toBe(1);
@@ -270,6 +278,9 @@ describe('dev member visuals', () => {
     expect(resolveMemberVisual({ id: 'NCZ-000005', mode: MEMBER_MODE.SPECIAL_CAT })?.offSrc).toBe(
       '/assets/icons/secrets/lounge/cats/special/off_cat.png',
     );
+    expect(
+      resolveMemberVisual({ id: 'NCZ-000012', mode: MEMBER_MODE.BEAN_CAT })?.leftSrc,
+    ).toBeUndefined();
   });
 
   it('returns null for named members without a visual mapping yet', () => {

@@ -41,8 +41,12 @@ export type MemberVisual = {
   src: string;
   /** Hover / pause frame for animated visuals. */
   pauseSrc?: string;
+  /** Left-facing lounge sprite. Mini and special cats use this while walking left. */
+  leftSrc?: string;
   /** Lights-off lounge sprite. Eggs stay hidden instead. */
   offSrc?: string;
+  /** Lights-off left-facing sprite. */
+  offLeftSrc?: string;
   /** Message Box / dialog icon. */
   iconSrc: string;
   width: number;

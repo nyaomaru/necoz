@@ -16,6 +16,7 @@ import {
   isInsideSpecialCatBounds,
   nextSpecialCatDurations,
   nextSpecialCatStep,
+  specialCatFacing,
   specialCatStepPercent,
   specialCatTiming,
   specialDisplayedWidthPct,
@@ -136,6 +137,39 @@ describe('special cat wander', () => {
     expect((SPECIAL_CAT_TIMING.waitMsMin + SPECIAL_CAT_TIMING.waitMsMax) / 2).toBe(3000);
   });
 
+  it('faces right while walking right and left while walking left', () => {
+    expect(specialCatFacing(20, 23.75)).toBe('right');
+    expect(specialCatFacing(20, 16.25)).toBe('left');
+    expect(specialCatFacing(20, 20)).toBeUndefined();
+  });
+
+  it('keeps the matching facing sprite after a mini or special cat starts walking', () => {
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      'matchMedia',
+      (query: string) =>
+        ({
+          matches: false,
+          media: query,
+          addEventListener() {},
+          removeEventListener() {},
+        }) as unknown as MediaQueryList,
+    );
+    vi.spyOn(Math, 'random').mockReturnValue(0.2);
+
+    const mini = specialCatElement(MEMBER_MODE.MINI_CAT, MINI_WIDTH, '32%', '12%');
+    const stop = startSpecialCatWander([mini], [0]);
+    const startLeft = Number.parseFloat(mini.style.left);
+
+    vi.advanceTimersByTime(0);
+    const walkedLeft = Number.parseFloat(mini.style.left);
+
+    expect(walkedLeft).toBeLessThan(startLeft);
+    expect(mini.dataset.facing).toBe('left');
+
+    stop();
+  });
+
   it('starts each mini and special cat after its own delay', () => {
     vi.useFakeTimers();
     vi.stubGlobal(
@@ -180,4 +214,5 @@ function specialCatElement(mode: number, width: number, left: string, bottom: st
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });

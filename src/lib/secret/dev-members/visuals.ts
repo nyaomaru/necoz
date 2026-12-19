@@ -43,7 +43,9 @@ const EGG_VISUALS: Record<EggVariant, MemberVisual> = {
 };
 
 const OFF_CAT = '/assets/icons/secrets/lounge/cats/special/off_cat.png';
+const OFF_CAT_LEFT = '/assets/icons/secrets/lounge/cats/special/off_cat_left.png';
 const OFF_MINI_CAT = '/assets/icons/secrets/lounge/cats/special/off_mini-cat.png';
+const OFF_MINI_CAT_LEFT = '/assets/icons/secrets/lounge/cats/special/off_mini-cat_left.png';
 const OFF_JOHN = '/assets/icons/secrets/lounge/cats/special/off_john.png';
 const OFF_STAR = '/assets/icons/secrets/lounge/cats/special/off_star.png';
 const OFF_BEE = '/assets/icons/secrets/lounge/cats/special/off_bee-lady-bug.png';
@@ -64,12 +66,17 @@ const SPECIAL_CAT_SIZE = { width: 585, height: 440 } as const;
 
 function specialCatVisual(name: SpecialCatName, size: 'mini' | 'cat'): MemberVisual {
   const dimensions = size === 'mini' ? MINI_CAT_SIZE : SPECIAL_CAT_SIZE;
-  return staticVisual({
-    src: `/assets/icons/secrets/lounge/cats/special/${name}_${size}.png`,
+  const src = `/assets/icons/secrets/lounge/cats/special/${name}_${size}.png`;
+  return {
+    kind: 'static',
+    src,
+    leftSrc: `/assets/icons/secrets/lounge/cats/special/${name}_${size}_left.png`,
     offSrc: size === 'mini' ? OFF_MINI_CAT : OFF_CAT,
+    offLeftSrc: size === 'mini' ? OFF_MINI_CAT_LEFT : OFF_CAT_LEFT,
+    iconSrc: src,
     width: dimensions.width,
     height: dimensions.height,
-  });
+  };
 }
 
 export const MINI_CAT_VARIANTS = SPECIAL_CAT_NAMES.map((name) => ({

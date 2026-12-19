@@ -78,6 +78,7 @@ export {
   SPECIAL_CAT_TIMING,
   SPECIAL_CAT_WANDER_BOUNDS,
   startSpecialCatWander,
+  specialCatFacing,
 } from '~/lib/secret/dev-members/special-cat-wander';
 export {
   LOUNGE_CAT_START_WINDOW_MS,

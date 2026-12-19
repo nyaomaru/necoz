@@ -98,6 +98,16 @@ export function clampSpecialCatTarget(
   };
 }
 
+/** Current sprites face right. Walking left uses the flipped sprite until the cat turns. */
+export function specialCatFacing(
+  currentLeft: number,
+  targetLeft: number,
+): 'left' | 'right' | undefined {
+  if (targetLeft < currentLeft) return 'left';
+  if (targetLeft > currentLeft) return 'right';
+  return undefined;
+}
+
 /** Next hop: fixed horizontal step, random left or right, same floor depth. */
 export function nextSpecialCatStep(
   current: SpecialCatTarget,
@@ -204,6 +214,8 @@ function wanderStep(
   const target = nextSpecialCatStep(current, widthPct, mode);
   const { moveMs, waitMs } = nextSpecialCatDurations(mode);
 
+  const facing = specialCatFacing(current.left, target.left);
+  if (facing) element.dataset.facing = facing;
   applySpecialCatPose(element, target, target.bottom);
   element.style.transition = `left ${moveMs}ms cubic-bezier(0.4, 0.05, 0.6, 0.95)`;
 
