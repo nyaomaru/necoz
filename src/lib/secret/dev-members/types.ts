@@ -1,6 +1,22 @@
-export type MemberMode = 1 | 2 | 3 | 4 | 5 | 6;
+/** DEV member lounge roles. `dev-members.json` stores these numeric ids. */
+export const MEMBER_MODE = {
+  EGG: 1,
+  BEAN_CAT: 2,
+  MINI_CAT: 3,
+  SPECIAL_CAT: 4,
+  NAMED: 5,
+  JOHN: 6,
+} as const;
 
-/** Mode-1 egg sprite keys (maps to egg_gif / egg-01_gif / …). */
+export type MemberMode = (typeof MEMBER_MODE)[keyof typeof MEMBER_MODE];
+
+/** Named and John members show a nickname under the display name. */
+export const NICKNAME_MEMBER_MODES: ReadonlySet<MemberMode> = new Set([
+  MEMBER_MODE.NAMED,
+  MEMBER_MODE.JOHN,
+]);
+
+/** Egg sprite keys (maps to egg_gif / egg-01_gif / …). */
 export const EGG_VARIANTS = ['egg', 'egg-01', 'egg-02', 'egg-03'] as const;
 export type EggVariant = (typeof EGG_VARIANTS)[number];
 
@@ -10,9 +26,9 @@ export type DevMember = {
   link: string;
   mode: MemberMode;
   note: string;
-  /** Required for mode 1 — which egg gif to render. */
+  /** Required for egg members — which egg gif to render. */
   egg?: EggVariant;
-  /** Required for mode 5+ — shown under the display name. */
+  /** Required for named and John members — shown under the display name. */
   nickname?: string;
 };
 

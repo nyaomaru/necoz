@@ -1,4 +1,9 @@
-import type { DevMember, EggVariant, MemberVisual } from '~/lib/secret/dev-members/types';
+import {
+  MEMBER_MODE,
+  type DevMember,
+  type EggVariant,
+  type MemberVisual,
+} from '~/lib/secret/dev-members/types';
 
 const EGG_PAUSE = '/assets/icons/cats/egg_pause.png';
 
@@ -44,11 +49,25 @@ const BEAN_CAT_VARIANTS = [
   { src: '/assets/icons/cats/bean-cat_04.png', width: 230, height: 130 },
 ] as const;
 
+const SPECIAL_CAT_NAMES = ['earl-gray', 'fire', 'ninja', 'passion', 'quantum', 'whale'] as const;
+
+export const MINI_CAT_VARIANTS = SPECIAL_CAT_NAMES.map((name) => ({
+  src: `/assets/icons/cats/special/${name}_mini.png`,
+  width: 625,
+  height: 415,
+}));
+
+export const SPECIAL_CAT_VARIANTS = SPECIAL_CAT_NAMES.map((name) => ({
+  src: `/assets/icons/cats/special/${name}_cat.png`,
+  width: 585,
+  height: 440,
+}));
+
 const JOHN_PAUSE = '/assets/icons/cats/john_pause.png';
 
 const JOHN_VISUAL: MemberVisual = {
   kind: 'animated',
-  src: '/assets/icons/cats/john_gif.gif',
+  src: '/assets/icons/cats/special/john.gif',
   pauseSrc: JOHN_PAUSE,
   iconSrc: JOHN_PAUSE,
   width: 505,
@@ -66,34 +85,45 @@ export function pickVariantIndex(id: string, variantCount: number): number {
   return (hash >>> 0) % variantCount;
 }
 
+function staticVisual(variant: { src: string; width: number; height: number }): MemberVisual {
+  return {
+    kind: 'static',
+    src: variant.src,
+    iconSrc: variant.src,
+    width: variant.width,
+    height: variant.height,
+  };
+}
+
 /**
  * Mode → character visual mapping.
- * Maintainer: add cases for modes 3–5 here when assets are ready.
- * Returning null means the member is data-only until mapped.
+ * Mini cats use the special mini sprites; special cats use the matching native sprites.
+ * Named members still have no assets. Returning null means the member is data-only until mapped.
  */
 export function resolveMemberVisual(
   member: Pick<DevMember, 'id' | 'mode' | 'egg'>,
 ): MemberVisual | null {
   switch (member.mode) {
-    case 1: {
+    case MEMBER_MODE.EGG: {
       const variant = member.egg ?? 'egg';
       return EGG_VISUALS[variant] ?? EGG_VISUALS.egg;
     }
-    case 2: {
+    case MEMBER_MODE.BEAN_CAT: {
       const variant = BEAN_CAT_VARIANTS[pickVariantIndex(member.id, BEAN_CAT_VARIANTS.length)]!;
-      return {
-        kind: 'static',
-        src: variant.src,
-        iconSrc: variant.src,
-        width: variant.width,
-        height: variant.height,
-      };
+      return staticVisual(variant);
     }
-    case 3:
-    case 4:
-    case 5:
+    case MEMBER_MODE.MINI_CAT: {
+      const variant = MINI_CAT_VARIANTS[pickVariantIndex(member.id, MINI_CAT_VARIANTS.length)]!;
+      return staticVisual(variant);
+    }
+    case MEMBER_MODE.SPECIAL_CAT: {
+      const variant =
+        SPECIAL_CAT_VARIANTS[pickVariantIndex(member.id, SPECIAL_CAT_VARIANTS.length)]!;
+      return staticVisual(variant);
+    }
+    case MEMBER_MODE.NAMED:
       return null;
-    case 6:
+    case MEMBER_MODE.JOHN:
       return JOHN_VISUAL;
     default:
       return null;

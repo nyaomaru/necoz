@@ -1,7 +1,10 @@
 import rawMembers from '~/lib/secret/dev-members/dev-members.json';
 import { placeLoungeEggs } from '~/lib/secret/dev-members/egg-placement';
 import { placeLoungeJohn } from '~/lib/secret/dev-members/john-placement';
+import { loungeMemberScale } from '~/lib/secret/dev-members/member-scale';
 import { placeLoungeMember } from '~/lib/secret/dev-members/placement';
+import { placeLoungeSpecial } from '~/lib/secret/dev-members/special-placement';
+import { MEMBER_MODE } from '~/lib/secret/dev-members/types';
 import type {
   DevMember,
   LoungeMemberPlacement,
@@ -17,9 +20,20 @@ export type {
   MemberMode,
   MemberVisual,
 } from '~/lib/secret/dev-members/types';
-export { EGG_VARIANTS } from '~/lib/secret/dev-members/types';
-export { resolveMemberVisual, pickVariantIndex } from '~/lib/secret/dev-members/visuals';
+export { EGG_VARIANTS, MEMBER_MODE, NICKNAME_MEMBER_MODES } from '~/lib/secret/dev-members/types';
+export {
+  resolveMemberVisual,
+  pickVariantIndex,
+  MINI_CAT_VARIANTS,
+  SPECIAL_CAT_VARIANTS,
+} from '~/lib/secret/dev-members/visuals';
+export { loungeMemberScale, MINI_MEMBER_SCALE } from '~/lib/secret/dev-members/member-scale';
 export { placeLoungeMember } from '~/lib/secret/dev-members/placement';
+export {
+  placeLoungeSpecial,
+  specialSpawnSpan,
+  SPECIAL_PLACE_BOUNDS,
+} from '~/lib/secret/dev-members/special-placement';
 export { placeLoungeEggs, placeLoungeEgg, EGG_FLOOR } from '~/lib/secret/dev-members/egg-placement';
 export { placeLoungeJohn, JOHN_PLACE_BOUNDS } from '~/lib/secret/dev-members/john-placement';
 export { visibleMemberNickname } from '~/lib/secret/dev-members/member-label';
@@ -57,7 +71,9 @@ export function getDevMemberById(id: string): DevMember | undefined {
 /** Members that currently have a Mode → visual mapping (placed in the lounge). */
 export function getLoungeDevMembers(): readonly LoungeDevMember[] {
   const visualMembers = members.filter((member) => resolveMemberVisual(member));
-  const eggIds = visualMembers.filter((member) => member.mode === 1).map((member) => member.id);
+  const eggIds = visualMembers
+    .filter((member) => member.mode === MEMBER_MODE.EGG)
+    .map((member) => member.id);
   const eggPlacements = placeLoungeEggs(eggIds);
   const eggPlacementById = new Map(eggIds.map((id, index) => [id, eggPlacements[index]!]));
 
@@ -68,11 +84,13 @@ export function getLoungeDevMembers(): readonly LoungeDevMember[] {
     if (!visual) continue;
 
     const placement =
-      member.mode === 1
+      member.mode === MEMBER_MODE.EGG
         ? (eggPlacementById.get(member.id) ?? { left: '50%', bottom: 8 })
-        : member.mode === 6
+        : member.mode === MEMBER_MODE.JOHN
           ? placeLoungeJohn()
-          : placeLoungeMember();
+          : member.mode === MEMBER_MODE.MINI_CAT || member.mode === MEMBER_MODE.SPECIAL_CAT
+            ? placeLoungeSpecial(visual.width * loungeMemberScale(member.mode))
+            : placeLoungeMember();
 
     placed.push({
       ...member,

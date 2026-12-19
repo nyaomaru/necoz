@@ -1,11 +1,13 @@
 import {
   EGG_VARIANTS,
+  MEMBER_MODE,
+  NICKNAME_MEMBER_MODES,
   type DevMember,
   type EggVariant,
   type MemberMode,
 } from '~/lib/secret/dev-members/types';
 
-const MEMBER_MODES = new Set<MemberMode>([1, 2, 3, 4, 5, 6]);
+const MEMBER_MODES = new Set<MemberMode>(Object.values(MEMBER_MODE));
 const EGG_VARIANT_SET = new Set<string>(EGG_VARIANTS);
 const DEV_PROFILE_URL = /^https:\/\/dev\.to\/[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?$/;
 
@@ -34,13 +36,13 @@ export const isDevMember = (value: unknown): value is DevMember => {
     return false;
   }
 
-  if (member.mode === 1) {
+  if (member.mode === MEMBER_MODE.EGG) {
     if (!isEggVariant(member.egg)) return false;
   } else if (member.egg !== undefined) {
     return false;
   }
 
-  if (member.mode >= 5) {
+  if (NICKNAME_MEMBER_MODES.has(member.mode)) {
     return typeof member.nickname === 'string' && member.nickname.length > 0;
   }
 

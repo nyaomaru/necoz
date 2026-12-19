@@ -7,8 +7,14 @@ import {
   getLoungeDevMembers,
   isDevProfileUrl,
   isMemberMode,
+  loungeMemberScale,
+  MEMBER_MODE,
+  MINI_CAT_VARIANTS,
+  MINI_MEMBER_SCALE,
+  NICKNAME_MEMBER_MODES,
   pickVariantIndex,
   resolveMemberVisual,
+  SPECIAL_CAT_VARIANTS,
   visibleMemberNickname,
 } from '~/lib/secret/dev-members';
 
@@ -25,8 +31,8 @@ describe('dev members dataset', () => {
   });
 
   it('only allows supported modes', () => {
-    expect(isMemberMode(1)).toBe(true);
-    expect(isMemberMode(6)).toBe(true);
+    expect(isMemberMode(MEMBER_MODE.EGG)).toBe(true);
+    expect(isMemberMode(MEMBER_MODE.JOHN)).toBe(true);
     expect(isMemberMode(0)).toBe(false);
     expect(isMemberMode(7)).toBe(false);
 
@@ -46,10 +52,14 @@ describe('dev members dataset', () => {
     }
   });
 
-  it('requires nicknames for mode 5+ members and keeps them under the name in data', () => {
-    const highModes = getDevMembers().filter((member) => member.mode >= 5);
-    expect(highModes.length).toBeGreaterThan(0);
-    expect(highModes.every((member) => member.nickname && member.nickname.length > 0)).toBe(true);
+  it('requires nicknames for named and John members and keeps them under the name in data', () => {
+    const nicknameMembers = getDevMembers().filter((member) =>
+      NICKNAME_MEMBER_MODES.has(member.mode),
+    );
+    expect(nicknameMembers.length).toBeGreaterThan(0);
+    expect(nicknameMembers.every((member) => member.nickname && member.nickname.length > 0)).toBe(
+      true,
+    );
 
     expect(getDevMemberById('NCZ-000001')?.nickname).toBe('John');
     expect(visibleMemberNickname('𝗝𝗼𝗵𝗻', 'John')).toBeUndefined();
@@ -58,16 +68,18 @@ describe('dev members dataset', () => {
 
     expect(
       getDevMembers()
-        .filter((member) => member.mode < 5)
+        .filter((member) => !NICKNAME_MEMBER_MODES.has(member.mode))
         .every((member) => !member.nickname),
     ).toBe(true);
   });
 
   it('looks up members by stable id', () => {
-    const nyaomaru = getDevMemberById('NCZ-000006');
-    expect(nyaomaru?.name).toBe('nyaomaru');
-    expect(nyaomaru?.note).toBe('Small. Simple. Useful.');
-    expect(nyaomaru?.link).toBe('https://dev.to/nyaomaru');
+    const earlGrey = getDevMemberById('NCZ-000005');
+    expect(earlGrey?.name).toBe('Earl Grey');
+    expect(earlGrey?.note).toBe(
+      'Keeping software simple and verifiable. Best served with a cup of tea. ☕',
+    );
+    expect(earlGrey?.link).toBe('https://dev.to/earlgreyhot1701d');
     expect(getDevMemberById('missing-member')).toBeUndefined();
   });
 
@@ -78,21 +90,21 @@ describe('dev members dataset', () => {
 });
 
 describe('dev member visuals', () => {
-  it('maps mode 1 egg variants from the JSON egg field', () => {
-    expect(resolveMemberVisual({ id: 'leob', mode: 1, egg: 'egg' })?.src).toBe(
+  it('maps egg variants from the JSON egg field', () => {
+    expect(resolveMemberVisual({ id: 'leob', mode: MEMBER_MODE.EGG, egg: 'egg' })?.src).toBe(
       '/assets/icons/cats/egg_gif.gif',
     );
-    expect(resolveMemberVisual({ id: 'leob', mode: 1, egg: 'egg-01' })?.src).toBe(
+    expect(resolveMemberVisual({ id: 'leob', mode: MEMBER_MODE.EGG, egg: 'egg-01' })?.src).toBe(
       '/assets/icons/cats/egg-01_gif.gif',
     );
-    expect(resolveMemberVisual({ id: 'leob', mode: 1, egg: 'egg-02' })?.src).toBe(
+    expect(resolveMemberVisual({ id: 'leob', mode: MEMBER_MODE.EGG, egg: 'egg-02' })?.src).toBe(
       '/assets/icons/cats/egg-02_gif.gif',
     );
-    expect(resolveMemberVisual({ id: 'leob', mode: 1, egg: 'egg-03' })?.src).toBe(
+    expect(resolveMemberVisual({ id: 'leob', mode: MEMBER_MODE.EGG, egg: 'egg-03' })?.src).toBe(
       '/assets/icons/cats/egg-03_gif.gif',
     );
 
-    const eggs = getDevMembers().filter((member) => member.mode === 1);
+    const eggs = getDevMembers().filter((member) => member.mode === MEMBER_MODE.EGG);
     expect(eggs.every((member) => member.egg)).toBe(true);
     expect(new Set(eggs.map((member) => member.egg)).size).toBe(4);
     expect(
@@ -104,9 +116,9 @@ describe('dev member visuals', () => {
     ).toBe(true);
   });
 
-  it('assigns bean-cat variants deterministically for mode 2', () => {
-    const first = resolveMemberVisual({ id: 'pjdeveloper896', mode: 2 });
-    const again = resolveMemberVisual({ id: 'pjdeveloper896', mode: 2 });
+  it('assigns bean-cat variants deterministically', () => {
+    const first = resolveMemberVisual({ id: 'pjdeveloper896', mode: MEMBER_MODE.BEAN_CAT });
+    const again = resolveMemberVisual({ id: 'pjdeveloper896', mode: MEMBER_MODE.BEAN_CAT });
     expect(first).toEqual(again);
     expect(first?.kind).toBe('static');
     expect(first?.src).toMatch(/\/assets\/icons\/cats\/bean-cat_0[1-4]\.png$/);
@@ -120,19 +132,54 @@ describe('dev member visuals', () => {
   });
 
   it('allows multiple members to share a mode with distinct identities', () => {
-    const mode2 = getDevMembers().filter((member) => member.mode === 2);
-    expect(mode2.length).toBeGreaterThan(1);
-    expect(new Set(mode2.map((member) => member.id)).size).toBe(mode2.length);
+    const beanCats = getDevMembers().filter((member) => member.mode === MEMBER_MODE.BEAN_CAT);
+    expect(beanCats.length).toBeGreaterThan(1);
+    expect(new Set(beanCats.map((member) => member.id)).size).toBe(beanCats.length);
 
-    const visuals = mode2.map((member) => resolveMemberVisual(member)?.src);
+    const visuals = beanCats.map((member) => resolveMemberVisual(member)?.src);
     expect(visuals.every(Boolean)).toBe(true);
   });
 
-  it('maps mode 6 John to the renamed gif and pause assets', () => {
-    const visual = resolveMemberVisual({ id: 'johnnylemonny', mode: 6 });
+  it('maps mini cat members to mini special cats', () => {
+    const visual = resolveMemberVisual({ id: 'NCZ-000011', mode: MEMBER_MODE.MINI_CAT });
+    const again = resolveMemberVisual({ id: 'NCZ-000011', mode: MEMBER_MODE.MINI_CAT });
+    expect(visual).toEqual(again);
+    expect(visual?.kind).toBe('static');
+    expect(MINI_CAT_VARIANTS.map((variant) => variant.src)).toContain(visual?.src);
+    expect(visual?.src).toMatch(/\/assets\/icons\/cats\/special\/[a-z-]+_mini\.png$/);
+    expect(visual?.width).toBe(625);
+    expect(visual?.height).toBe(415);
+    expect(loungeMemberScale(MEMBER_MODE.MINI_CAT)).toBe(MINI_MEMBER_SCALE);
+    expect(MINI_MEMBER_SCALE).toBe(0.7);
+
+    const miniCats = getDevMembers().filter((member) => member.mode === MEMBER_MODE.MINI_CAT);
+    expect(miniCats.length).toBeGreaterThan(0);
+    expect(miniCats.every((member) => resolveMemberVisual(member)?.src.endsWith('_mini.png'))).toBe(
+      true,
+    );
+  });
+
+  it('maps special cat members to native special cat sprites', () => {
+    const visual = resolveMemberVisual({ id: 'NCZ-000005', mode: MEMBER_MODE.SPECIAL_CAT });
+    expect(visual?.kind).toBe('static');
+    expect(SPECIAL_CAT_VARIANTS.map((variant) => variant.src)).toContain(visual?.src);
+    expect(visual?.src).toMatch(/\/assets\/icons\/cats\/special\/[a-z-]+_cat\.png$/);
+    expect(visual?.width).toBe(585);
+    expect(visual?.height).toBe(440);
+    expect(loungeMemberScale(MEMBER_MODE.SPECIAL_CAT)).toBe(1);
+
+    const specialCats = getDevMembers().filter((member) => member.mode === MEMBER_MODE.SPECIAL_CAT);
+    expect(specialCats.length).toBeGreaterThan(0);
+    expect(
+      specialCats.every((member) => resolveMemberVisual(member)?.src.endsWith('_cat.png')),
+    ).toBe(true);
+  });
+
+  it('maps John to the renamed gif and pause assets', () => {
+    const visual = resolveMemberVisual({ id: 'johnnylemonny', mode: MEMBER_MODE.JOHN });
     expect(visual).toEqual({
       kind: 'animated',
-      src: '/assets/icons/cats/john_gif.gif',
+      src: '/assets/icons/cats/special/john.gif',
       pauseSrc: '/assets/icons/cats/john_pause.png',
       iconSrc: '/assets/icons/cats/john_pause.png',
       width: 505,
@@ -141,25 +188,28 @@ describe('dev member visuals', () => {
   });
 
   it('returns null for modes without a visual mapping yet', () => {
-    expect(resolveMemberVisual({ id: 'nyaomaru', mode: 4 })).toBeNull();
-    expect(resolveMemberVisual({ id: 'star123', mode: 5 })).toBeNull();
-    expect(resolveMemberVisual({ id: 'hanzla', mode: 3 })).toBeNull();
+    expect(resolveMemberVisual({ id: 'star123', mode: MEMBER_MODE.NAMED })).toBeNull();
   });
 
   it('only places members with visuals in the lounge roster', () => {
     const lounge = getLoungeDevMembers();
     expect(lounge.length).toBeGreaterThan(0);
     expect(lounge.every((member) => member.visual && member.placement)).toBe(true);
-    expect(
-      lounge.some((member) => member.mode === 3 || member.mode === 4 || member.mode === 5),
-    ).toBe(false);
+    expect(lounge.some((member) => member.mode === MEMBER_MODE.NAMED)).toBe(false);
 
-    const nyaomaru = lounge.find((member) => member.id === 'NCZ-000006');
-    expect(nyaomaru).toBeUndefined();
+    const earlGrey = lounge.find((member) => member.id === 'NCZ-000005');
+    expect(earlGrey?.mode).toBe(MEMBER_MODE.SPECIAL_CAT);
+    expect(earlGrey?.visual.src).toMatch(/_cat\.png$/);
+    expect(loungeMemberScale(earlGrey!.mode, earlGrey!.placement.scale ?? 1)).toBe(1);
+
+    const mini = lounge.find((member) => member.id === 'NCZ-000011');
+    expect(mini?.mode).toBe(MEMBER_MODE.MINI_CAT);
+    expect(mini?.visual.src).toMatch(/_mini\.png$/);
+    expect(loungeMemberScale(mini!.mode, mini!.placement.scale ?? 1)).toBe(0.7);
 
     const john = lounge.find((member) => member.id === 'NCZ-000001');
-    expect(john?.mode).toBe(6);
-    expect(john?.visual.src).toBe('/assets/icons/cats/john_gif.gif');
+    expect(john?.mode).toBe(MEMBER_MODE.JOHN);
+    expect(john?.visual.src).toBe('/assets/icons/cats/special/john.gif');
     expect(Number.parseFloat(john?.placement.left ?? '')).toBeGreaterThanOrEqual(18);
     expect(Number.parseFloat(john?.placement.left ?? '')).toBeLessThanOrEqual(52);
     expect(john?.placement.bottom).toBeGreaterThanOrEqual(8);
@@ -167,8 +217,8 @@ describe('dev member visuals', () => {
     expect(john?.placement.zIndex).toBeGreaterThan(0);
   });
 
-  it('places mode-1 eggs on the floor with perspective scale and depth z-index', () => {
-    const eggs = getLoungeDevMembers().filter((member) => member.mode === 1);
+  it('places eggs on the floor with perspective scale and depth z-index', () => {
+    const eggs = getLoungeDevMembers().filter((member) => member.mode === MEMBER_MODE.EGG);
     expect(eggs.length).toBeGreaterThan(1);
     expect(eggs.every((member) => member.visual.kind === 'animated')).toBe(true);
     expect(eggs.every((member) => member.placement.scale && member.placement.scale <= 1)).toBe(
