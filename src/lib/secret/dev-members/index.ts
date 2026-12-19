@@ -24,6 +24,7 @@ export { EGG_VARIANTS, MEMBER_MODE, NICKNAME_MEMBER_MODES } from '~/lib/secret/d
 export {
   resolveMemberVisual,
   pickVariantIndex,
+  MEMBER_SPECIAL_CAT,
   MINI_CAT_VARIANTS,
   SPECIAL_CAT_VARIANTS,
 } from '~/lib/secret/dev-members/visuals';

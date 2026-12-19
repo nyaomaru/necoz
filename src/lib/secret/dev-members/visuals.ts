@@ -50,18 +50,41 @@ const BEAN_CAT_VARIANTS = [
 ] as const;
 
 const SPECIAL_CAT_NAMES = ['earl-gray', 'fire', 'ninja', 'passion', 'quantum', 'whale'] as const;
+type SpecialCatName = (typeof SPECIAL_CAT_NAMES)[number];
+
+const MINI_CAT_SIZE = { width: 625, height: 415 } as const;
+const SPECIAL_CAT_SIZE = { width: 585, height: 440 } as const;
+
+function specialCatVisual(name: SpecialCatName, size: 'mini' | 'cat'): MemberVisual {
+  const dimensions = size === 'mini' ? MINI_CAT_SIZE : SPECIAL_CAT_SIZE;
+  return staticVisual({
+    src: `/assets/icons/cats/special/${name}_${size}.png`,
+    width: dimensions.width,
+    height: dimensions.height,
+  });
+}
 
 export const MINI_CAT_VARIANTS = SPECIAL_CAT_NAMES.map((name) => ({
   src: `/assets/icons/cats/special/${name}_mini.png`,
-  width: 625,
-  height: 415,
+  width: MINI_CAT_SIZE.width,
+  height: MINI_CAT_SIZE.height,
 }));
 
 export const SPECIAL_CAT_VARIANTS = SPECIAL_CAT_NAMES.map((name) => ({
   src: `/assets/icons/cats/special/${name}_cat.png`,
-  width: 585,
-  height: 440,
+  width: SPECIAL_CAT_SIZE.width,
+  height: SPECIAL_CAT_SIZE.height,
 }));
+
+/** Explicit lounge sprites for mapped mini and special-cat members. */
+export const MEMBER_SPECIAL_CAT: Readonly<Record<string, SpecialCatName>> = {
+  'NCZ-000005': 'earl-gray',
+  'NCZ-000007': 'passion',
+  'NCZ-000008': 'quantum',
+  'NCZ-000009': 'fire',
+  'NCZ-000010': 'whale',
+  'NCZ-000011': 'ninja',
+};
 
 const JOHN_PAUSE = '/assets/icons/cats/john_pause.png';
 
@@ -95,6 +118,11 @@ function staticVisual(variant: { src: string; width: number; height: number }): 
   };
 }
 
+function mappedSpecialCatVisual(memberId: string, size: 'mini' | 'cat'): MemberVisual | null {
+  const name = MEMBER_SPECIAL_CAT[memberId];
+  return name ? specialCatVisual(name, size) : null;
+}
+
 /**
  * Mode → character visual mapping.
  * Mini cats use the special mini sprites; special cats use the matching native sprites.
@@ -112,15 +140,10 @@ export function resolveMemberVisual(
       const variant = BEAN_CAT_VARIANTS[pickVariantIndex(member.id, BEAN_CAT_VARIANTS.length)]!;
       return staticVisual(variant);
     }
-    case MEMBER_MODE.MINI_CAT: {
-      const variant = MINI_CAT_VARIANTS[pickVariantIndex(member.id, MINI_CAT_VARIANTS.length)]!;
-      return staticVisual(variant);
-    }
-    case MEMBER_MODE.SPECIAL_CAT: {
-      const variant =
-        SPECIAL_CAT_VARIANTS[pickVariantIndex(member.id, SPECIAL_CAT_VARIANTS.length)]!;
-      return staticVisual(variant);
-    }
+    case MEMBER_MODE.MINI_CAT:
+      return mappedSpecialCatVisual(member.id, 'mini');
+    case MEMBER_MODE.SPECIAL_CAT:
+      return mappedSpecialCatVisual(member.id, 'cat');
     case MEMBER_MODE.NAMED:
       return null;
     case MEMBER_MODE.JOHN:

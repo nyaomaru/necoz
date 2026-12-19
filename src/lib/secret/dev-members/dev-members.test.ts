@@ -9,6 +9,7 @@ import {
   isMemberMode,
   loungeMemberScale,
   MEMBER_MODE,
+  MEMBER_SPECIAL_CAT,
   MINI_CAT_VARIANTS,
   MINI_MEMBER_SCALE,
   NICKNAME_MEMBER_MODES,
@@ -140,39 +141,61 @@ describe('dev member visuals', () => {
     expect(visuals.every(Boolean)).toBe(true);
   });
 
-  it('maps mini cat members to mini special cats', () => {
+  it('maps mini cat members to their assigned mini special cats', () => {
     const visual = resolveMemberVisual({ id: 'NCZ-000011', mode: MEMBER_MODE.MINI_CAT });
     const again = resolveMemberVisual({ id: 'NCZ-000011', mode: MEMBER_MODE.MINI_CAT });
     expect(visual).toEqual(again);
     expect(visual?.kind).toBe('static');
-    expect(MINI_CAT_VARIANTS.map((variant) => variant.src)).toContain(visual?.src);
-    expect(visual?.src).toMatch(/\/assets\/icons\/cats\/special\/[a-z-]+_mini\.png$/);
+    expect(visual?.src).toBe('/assets/icons/cats/special/ninja_mini.png');
     expect(visual?.width).toBe(625);
     expect(visual?.height).toBe(415);
     expect(loungeMemberScale(MEMBER_MODE.MINI_CAT)).toBe(MINI_MEMBER_SCALE);
     expect(MINI_MEMBER_SCALE).toBe(0.7);
 
+    expect(resolveMemberVisual({ id: 'NCZ-000009', mode: MEMBER_MODE.MINI_CAT })?.src).toBe(
+      '/assets/icons/cats/special/fire_mini.png',
+    );
+    expect(resolveMemberVisual({ id: 'NCZ-000010', mode: MEMBER_MODE.MINI_CAT })?.src).toBe(
+      '/assets/icons/cats/special/whale_mini.png',
+    );
+
     const miniCats = getDevMembers().filter((member) => member.mode === MEMBER_MODE.MINI_CAT);
     expect(miniCats.length).toBeGreaterThan(0);
-    expect(miniCats.every((member) => resolveMemberVisual(member)?.src.endsWith('_mini.png'))).toBe(
-      true,
-    );
+    expect(
+      miniCats.every(
+        (member) =>
+          resolveMemberVisual(member)?.src ===
+          `/assets/icons/cats/special/${MEMBER_SPECIAL_CAT[member.id]}_mini.png`,
+      ),
+    ).toBe(true);
+    expect(MINI_CAT_VARIANTS.map((variant) => variant.src)).toContain(visual?.src);
   });
 
-  it('maps special cat members to native special cat sprites', () => {
+  it('maps special cat members to their assigned native sprites', () => {
     const visual = resolveMemberVisual({ id: 'NCZ-000005', mode: MEMBER_MODE.SPECIAL_CAT });
     expect(visual?.kind).toBe('static');
-    expect(SPECIAL_CAT_VARIANTS.map((variant) => variant.src)).toContain(visual?.src);
-    expect(visual?.src).toMatch(/\/assets\/icons\/cats\/special\/[a-z-]+_cat\.png$/);
+    expect(visual?.src).toBe('/assets/icons/cats/special/earl-gray_cat.png');
     expect(visual?.width).toBe(585);
     expect(visual?.height).toBe(440);
     expect(loungeMemberScale(MEMBER_MODE.SPECIAL_CAT)).toBe(1);
 
+    expect(resolveMemberVisual({ id: 'NCZ-000007', mode: MEMBER_MODE.SPECIAL_CAT })?.src).toBe(
+      '/assets/icons/cats/special/passion_cat.png',
+    );
+    expect(resolveMemberVisual({ id: 'NCZ-000008', mode: MEMBER_MODE.SPECIAL_CAT })?.src).toBe(
+      '/assets/icons/cats/special/quantum_cat.png',
+    );
+
     const specialCats = getDevMembers().filter((member) => member.mode === MEMBER_MODE.SPECIAL_CAT);
     expect(specialCats.length).toBeGreaterThan(0);
     expect(
-      specialCats.every((member) => resolveMemberVisual(member)?.src.endsWith('_cat.png')),
+      specialCats.every(
+        (member) =>
+          resolveMemberVisual(member)?.src ===
+          `/assets/icons/cats/special/${MEMBER_SPECIAL_CAT[member.id]}_cat.png`,
+      ),
     ).toBe(true);
+    expect(SPECIAL_CAT_VARIANTS.map((variant) => variant.src)).toContain(visual?.src);
   });
 
   it('maps John to the renamed gif and pause assets', () => {
@@ -199,12 +222,12 @@ describe('dev member visuals', () => {
 
     const earlGrey = lounge.find((member) => member.id === 'NCZ-000005');
     expect(earlGrey?.mode).toBe(MEMBER_MODE.SPECIAL_CAT);
-    expect(earlGrey?.visual.src).toMatch(/_cat\.png$/);
+    expect(earlGrey?.visual.src).toBe('/assets/icons/cats/special/earl-gray_cat.png');
     expect(loungeMemberScale(earlGrey!.mode, earlGrey!.placement.scale ?? 1)).toBe(1);
 
     const mini = lounge.find((member) => member.id === 'NCZ-000011');
     expect(mini?.mode).toBe(MEMBER_MODE.MINI_CAT);
-    expect(mini?.visual.src).toMatch(/_mini\.png$/);
+    expect(mini?.visual.src).toBe('/assets/icons/cats/special/ninja_mini.png');
     expect(loungeMemberScale(mini!.mode, mini!.placement.scale ?? 1)).toBe(0.7);
 
     const john = lounge.find((member) => member.id === 'NCZ-000001');
