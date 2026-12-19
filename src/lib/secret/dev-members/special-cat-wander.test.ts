@@ -7,6 +7,7 @@ import {
 } from '~/lib/secret/dev-members/special-placement';
 import { phoneFloorAt } from '~/lib/secret/dev-members/placement';
 import {
+  MINI_CAT_STEP_PERCENT,
   MINI_CAT_TIMING,
   SPECIAL_CAT_STEP_PERCENT,
   SPECIAL_CAT_TIMING,
@@ -15,6 +16,7 @@ import {
   isInsideSpecialCatBounds,
   nextSpecialCatDurations,
   nextSpecialCatStep,
+  specialCatStepPercent,
   specialCatTiming,
   specialDisplayedWidthPct,
 } from '~/lib/secret/dev-members/special-cat-wander';
@@ -24,43 +26,62 @@ const CAT_WIDTH = 585;
 const MINI_WIDTH = 625;
 
 describe('special cat wander', () => {
+  it('moves mode 3 three times and mode 4 five times farther than the baseline hop', () => {
+    expect(MINI_CAT_STEP_PERCENT).toBe(4.5);
+    expect(SPECIAL_CAT_STEP_PERCENT).toBe(7.5);
+    expect(specialCatStepPercent(MEMBER_MODE.MINI_CAT)).toBe(MINI_CAT_STEP_PERCENT);
+    expect(specialCatStepPercent(MEMBER_MODE.SPECIAL_CAT)).toBe(SPECIAL_CAT_STEP_PERCENT);
+  });
+
   it('moves a fixed distance in a random direction without leaving the special floor', () => {
-    const widthPct = specialDisplayedWidthPct(CAT_WIDTH, MEMBER_MODE.SPECIAL_CAT);
-    const origin = { left: 30, bottom: 11 };
-    const angles = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875];
-    let index = 0;
-    const random = () => angles[index++ % angles.length]!;
+    for (const [width, mode] of [
+      [CAT_WIDTH, MEMBER_MODE.SPECIAL_CAT],
+      [MINI_WIDTH, MEMBER_MODE.MINI_CAT],
+    ] as const) {
+      const widthPct = specialDisplayedWidthPct(width, mode);
+      const origin = clampSpecialCatTarget({ left: 32, bottom: 11.5 }, widthPct);
+      // Horizontal hops stay inside the narrow floor band even with the larger steps.
+      const angles = [0, 0.5];
+      let index = 0;
+      const random = () => angles[index++ % angles.length]!;
+      const step = specialCatStepPercent(mode);
 
-    for (let step = 0; step < angles.length; step += 1) {
-      const next = nextSpecialCatStep(origin, widthPct, random);
-      const distance = Math.hypot(next.left - origin.left, next.bottom - origin.bottom);
+      for (let hop = 0; hop < angles.length; hop += 1) {
+        const next = nextSpecialCatStep(origin, widthPct, mode, random);
+        const distance = Math.hypot(next.left - origin.left, next.bottom - origin.bottom);
 
-      expect(isInsideSpecialCatBounds(next, widthPct)).toBe(true);
-      expect(distance).toBeCloseTo(SPECIAL_CAT_STEP_PERCENT, 5);
+        expect(isInsideSpecialCatBounds(next, widthPct)).toBe(true);
+        expect(distance).toBeCloseTo(step, 5);
+      }
     }
   });
 
   it('keeps corner hops on the floor and left of the eggs', () => {
-    const widthPct = specialDisplayedWidthPct(CAT_WIDTH, MEMBER_MODE.SPECIAL_CAT);
-    const span = clampSpecialCatTarget(
-      { left: 0, bottom: SPECIAL_CAT_WANDER_BOUNDS.bottomMin },
-      widthPct,
-    );
-    const origin = { left: span.left, bottom: span.bottom };
-    const sequence = [0.625, 0.75, 0.875, 0.125];
-    let index = 0;
-    const random = () => sequence[Math.min(index++, sequence.length - 1)]!;
+    for (const [width, mode] of [
+      [CAT_WIDTH, MEMBER_MODE.SPECIAL_CAT],
+      [MINI_WIDTH, MEMBER_MODE.MINI_CAT],
+    ] as const) {
+      const widthPct = specialDisplayedWidthPct(width, mode);
+      const span = clampSpecialCatTarget(
+        { left: 0, bottom: SPECIAL_CAT_WANDER_BOUNDS.bottomMin },
+        widthPct,
+      );
+      const origin = { left: span.left, bottom: span.bottom };
+      const sequence = [0.625, 0.75, 0.875, 0];
+      let index = 0;
+      const random = () => sequence[Math.min(index++, sequence.length - 1)]!;
 
-    const next = nextSpecialCatStep(origin, widthPct, random);
-    const distance = Math.hypot(next.left - origin.left, next.bottom - origin.bottom);
-    const floor = phoneFloorAt(next.bottom);
+      const next = nextSpecialCatStep(origin, widthPct, mode, random);
+      const distance = Math.hypot(next.left - origin.left, next.bottom - origin.bottom);
+      const floor = phoneFloorAt(next.bottom);
 
-    expect(isInsideSpecialCatBounds(next, widthPct)).toBe(true);
-    expect(distance).toBeCloseTo(SPECIAL_CAT_STEP_PERCENT, 5);
-    expect(next.left).toBeGreaterThan(origin.left);
-    expect(next.bottom).toBeGreaterThan(origin.bottom);
-    expect(next.left).toBeGreaterThanOrEqual(floor.left + SPECIAL_PLACE_MARGIN - 0.01);
-    expect(next.left + widthPct).toBeLessThanOrEqual(SPECIAL_EGG_FLOCK_LEFT - 2 + 0.01);
+      expect(isInsideSpecialCatBounds(next, widthPct)).toBe(true);
+      expect(distance).toBeCloseTo(specialCatStepPercent(mode), 5);
+      expect(next.left).toBeGreaterThan(origin.left);
+      expect(next.bottom).toBe(origin.bottom);
+      expect(next.left).toBeGreaterThanOrEqual(floor.left + SPECIAL_PLACE_MARGIN - 0.01);
+      expect(next.left + widthPct).toBeLessThanOrEqual(SPECIAL_EGG_FLOCK_LEFT - 2 + 0.01);
+    }
   });
 
   it('clamps out-of-floor targets back onto the special floor for native and mini sprites', () => {

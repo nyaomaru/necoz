@@ -11,8 +11,18 @@ export const SPECIAL_CAT_WANDER_BOUNDS = {
   bottomMax: SPECIAL_PLACE_BOUNDS.bottomMax,
 } as const;
 
-/** Fixed walk step (% of the scene). Direction is chosen at random. */
-export const SPECIAL_CAT_STEP_PERCENT = 1.5;
+/** Bean-cat hop length, used as the baseline for the larger special-cat steps. */
+const BASE_CAT_STEP_PERCENT = 1.5;
+
+/** Mode 3 hop is 3 times the baseline walk step. */
+export const MINI_CAT_STEP_PERCENT = BASE_CAT_STEP_PERCENT * 3;
+
+/** Mode 4 hop is 5 times the baseline walk step. */
+export const SPECIAL_CAT_STEP_PERCENT = BASE_CAT_STEP_PERCENT * 5;
+
+export function specialCatStepPercent(mode: number): number {
+  return mode === MEMBER_MODE.MINI_CAT ? MINI_CAT_STEP_PERCENT : SPECIAL_CAT_STEP_PERCENT;
+}
 
 /** Mode 3: about 3s walking, then about 3s idle. */
 export const MINI_CAT_TIMING = {
@@ -91,20 +101,22 @@ export function clampSpecialCatTarget(
 export function nextSpecialCatStep(
   current: SpecialCatTarget,
   widthPct: number,
+  mode: number,
   random: () => number = Math.random,
 ): SpecialCatTarget {
   const origin = clampSpecialCatTarget(current, widthPct);
+  const step = specialCatStepPercent(mode);
 
   for (let attempt = 0; attempt < 16; attempt += 1) {
     const angle = random() * Math.PI * 2;
     const candidate = {
-      left: origin.left + Math.cos(angle) * SPECIAL_CAT_STEP_PERCENT,
-      bottom: origin.bottom + Math.sin(angle) * SPECIAL_CAT_STEP_PERCENT,
+      left: origin.left + Math.cos(angle) * step,
+      bottom: origin.bottom + Math.sin(angle) * step,
     };
     if (isInsideSpecialCatBounds(candidate, widthPct)) return candidate;
   }
 
-  return stepTowardCenter(origin, widthPct);
+  return stepTowardCenter(origin, widthPct, step);
 }
 
 export function nextSpecialCatDurations(
@@ -168,7 +180,7 @@ function wanderStep(
   if (signal.aborted) return;
 
   const current = readSpecialCatPosition(element, widthPct);
-  const target = nextSpecialCatStep(current, widthPct);
+  const target = nextSpecialCatStep(current, widthPct, mode);
   const { moveMs, waitMs } = nextSpecialCatDurations(mode);
 
   // While walking, use the front-most point of the hop so overlaps read correctly mid-move.
@@ -200,7 +212,11 @@ function applySpecialCatPose(
   element.style.zIndex = String(loungeFloorZIndex(depthBottom));
 }
 
-function stepTowardCenter(origin: SpecialCatTarget, widthPct: number): SpecialCatTarget {
+function stepTowardCenter(
+  origin: SpecialCatTarget,
+  widthPct: number,
+  step: number,
+): SpecialCatTarget {
   const bottom = (SPECIAL_CAT_WANDER_BOUNDS.bottomMin + SPECIAL_CAT_WANDER_BOUNDS.bottomMax) / 2;
   const span = specialSpawnSpan(bottom, widthPct);
   const center = {
@@ -213,8 +229,8 @@ function stepTowardCenter(origin: SpecialCatTarget, widthPct: number): SpecialCa
 
   return clampSpecialCatTarget(
     {
-      left: origin.left + (dx / length) * SPECIAL_CAT_STEP_PERCENT,
-      bottom: origin.bottom + (dy / length) * SPECIAL_CAT_STEP_PERCENT,
+      left: origin.left + (dx / length) * step,
+      bottom: origin.bottom + (dy / length) * step,
     },
     widthPct,
   );
