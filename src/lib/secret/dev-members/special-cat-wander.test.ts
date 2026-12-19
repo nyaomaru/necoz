@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { MINI_MEMBER_SCALE } from '~/lib/secret/dev-members/member-scale';
 import {
@@ -19,6 +19,7 @@ import {
   specialCatStepPercent,
   specialCatTiming,
   specialDisplayedWidthPct,
+  startSpecialCatWander,
 } from '~/lib/secret/dev-members/special-cat-wander';
 import { MEMBER_MODE } from '~/lib/secret/dev-members/types';
 
@@ -139,4 +140,49 @@ describe('special cat wander', () => {
     expect((MINI_CAT_TIMING.waitMsMin + MINI_CAT_TIMING.waitMsMax) / 2).toBe(3000);
     expect((SPECIAL_CAT_TIMING.waitMsMin + SPECIAL_CAT_TIMING.waitMsMax) / 2).toBe(3000);
   });
+
+  it('starts each mini and special cat after its own delay', () => {
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      'matchMedia',
+      (query: string) =>
+        ({
+          matches: false,
+          media: query,
+          addEventListener() {},
+          removeEventListener() {},
+        }) as unknown as MediaQueryList,
+    );
+
+    const mini = specialCatElement(MEMBER_MODE.MINI_CAT, MINI_WIDTH, '28%', '10%');
+    const special = specialCatElement(MEMBER_MODE.SPECIAL_CAT, CAT_WIDTH, '36%', '12%');
+    const stop = startSpecialCatWander([mini, special], [600, 2100]);
+
+    vi.advanceTimersByTime(599);
+    expect(mini.style.transition).toBe('');
+    expect(special.style.transition).toBe('');
+
+    vi.advanceTimersByTime(1);
+    expect(mini.style.transition).toContain('left');
+    expect(special.style.transition).toBe('');
+
+    vi.advanceTimersByTime(1500);
+    expect(special.style.transition).toContain('left');
+
+    stop();
+  });
+});
+
+function specialCatElement(mode: number, width: number, left: string, bottom: string): HTMLElement {
+  const element = document.createElement('div');
+  element.dataset.memberMode = String(mode);
+  element.dataset.memberWidth = String(width);
+  element.style.left = left;
+  element.style.bottom = bottom;
+  return element;
+}
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
 });

@@ -52,6 +52,10 @@ export {
   startSpecialCatWander,
 } from '~/lib/secret/dev-members/special-cat-wander';
 export {
+  LOUNGE_CAT_START_WINDOW_MS,
+  randomWanderStartDelays,
+} from '~/lib/secret/dev-members/wander-start';
+export {
   assertValidDevMembers,
   isDevMember,
   isDevProfileUrl,

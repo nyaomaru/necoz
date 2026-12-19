@@ -1,4 +1,5 @@
 import { loungeFloorZIndex } from '~/lib/secret/dev-members/lounge-floor';
+import { wanderStartDelaysFor } from '~/lib/secret/dev-members/wander-start';
 
 /** Floor area bean-cats may wander within (percent of the lounge scene). */
 export const BEAN_CAT_BOUNDS = {
@@ -17,7 +18,7 @@ export const BEAN_CAT_TIMING = {
   moveMsMax: 6500,
   waitMsMin: 2000,
   waitMsMax: 4500,
-  /** Spread first steps across roughly one full walk+idle cycle. */
+  /** Fallback window when bean cats start without a shared lounge schedule. */
   startStaggerMs: 9000,
 } as const;
 
@@ -90,21 +91,22 @@ export function readBeanCatPosition(element: HTMLElement): BeanCatTarget {
 }
 
 /** Start independent wander loops for each bean-cat element. Returns a cleanup. */
-export function startBeanCatWander(elements: Iterable<HTMLElement>): () => void {
+export function startBeanCatWander(
+  elements: Iterable<HTMLElement>,
+  startDelays?: readonly number[],
+): () => void {
   if (typeof window === 'undefined') return () => undefined;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => undefined;
 
   const controller = new AbortController();
   const { signal } = controller;
+  const cats = Array.from(elements);
+  const delays = wanderStartDelaysFor(cats.length, BEAN_CAT_TIMING.startStaggerMs, startDelays);
 
-  for (const element of elements) {
+  cats.forEach((element, index) => {
     pinCurrentPlacement(element);
-    schedule(
-      signal,
-      () => wanderStep(element, signal),
-      Math.random() * BEAN_CAT_TIMING.startStaggerMs,
-    );
-  }
+    schedule(signal, () => wanderStep(element, signal), delays[index] ?? 0);
+  });
 
   return () => controller.abort();
 }

@@ -2,6 +2,7 @@ import { loungeFloorZIndex } from '~/lib/secret/dev-members/lounge-floor';
 import { MINI_MEMBER_SCALE } from '~/lib/secret/dev-members/member-scale';
 import { SPECIAL_PLACE_BOUNDS, specialSpawnSpan } from '~/lib/secret/dev-members/special-placement';
 import { MEMBER_MODE, type MemberMode } from '~/lib/secret/dev-members/types';
+import { wanderStartDelaysFor } from '~/lib/secret/dev-members/wander-start';
 
 const PHONE_SCENE_WIDTH = 4615;
 
@@ -30,7 +31,7 @@ export const MINI_CAT_TIMING = {
   moveMsMax: 3300,
   waitMsMin: 2700,
   waitMsMax: 3300,
-  /** Spread first steps across roughly one full walk+idle cycle. */
+  /** Fallback window when mini cats start without a shared lounge schedule. */
   startStaggerMs: 6000,
 } as const;
 
@@ -40,7 +41,7 @@ export const SPECIAL_CAT_TIMING = {
   moveMsMax: 5300,
   waitMsMin: 2700,
   waitMsMax: 3300,
-  /** Spread first steps across roughly one full walk+idle cycle. */
+  /** Fallback window when special cats start without a shared lounge schedule. */
   startStaggerMs: 8000,
 } as const;
 
@@ -150,25 +151,39 @@ export function readSpecialCatPosition(element: HTMLElement, widthPct: number): 
 }
 
 /** Start independent wander loops for each mini or special cat. Returns a cleanup. */
-export function startSpecialCatWander(elements: Iterable<HTMLElement>): () => void {
+export function startSpecialCatWander(
+  elements: Iterable<HTMLElement>,
+  startDelays?: readonly number[],
+): () => void {
   if (typeof window === 'undefined') return () => undefined;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => undefined;
 
   const controller = new AbortController();
   const { signal } = controller;
+  const cats = Array.from(elements);
+  const delays = startDelaysForSpecialCats(cats, startDelays);
 
-  for (const element of elements) {
+  cats.forEach((element, index) => {
     const mode = readMemberMode(element);
     const widthPct = specialDisplayedWidthPct(Number(element.dataset.memberWidth), mode);
     pinCurrentPlacement(element, widthPct);
-    schedule(
-      signal,
-      () => wanderStep(element, mode, widthPct, signal),
-      Math.random() * specialCatTiming(mode).startStaggerMs,
-    );
-  }
+    schedule(signal, () => wanderStep(element, mode, widthPct, signal), delays[index] ?? 0);
+  });
 
   return () => controller.abort();
+}
+
+function startDelaysForSpecialCats(
+  cats: HTMLElement[],
+  startDelays: readonly number[] | undefined,
+): number[] {
+  if (startDelays && startDelays.length === cats.length) return [...startDelays];
+
+  // Mixed mode 3/4 groups share the longer special window so fallback starts still spread.
+  const windowMs = cats.some((element) => readMemberMode(element) === MEMBER_MODE.SPECIAL_CAT)
+    ? SPECIAL_CAT_TIMING.startStaggerMs
+    : MINI_CAT_TIMING.startStaggerMs;
+  return wanderStartDelaysFor(cats.length, windowMs, undefined);
 }
 
 function wanderStep(

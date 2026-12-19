@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   BEAN_CAT_BOUNDS,
@@ -9,6 +9,7 @@ import {
   isInsideBeanCatBounds,
   nextBeanCatDurations,
   nextBeanCatStep,
+  startBeanCatWander,
 } from '~/lib/secret/dev-members/bean-cat-wander';
 
 describe('bean-cat wander', () => {
@@ -74,4 +75,46 @@ describe('bean-cat wander', () => {
       waitMs: (BEAN_CAT_TIMING.waitMsMin + BEAN_CAT_TIMING.waitMsMax) / 2,
     });
   });
+
+  it('starts each bean cat after its own delay', () => {
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      'matchMedia',
+      (query: string) =>
+        ({
+          matches: false,
+          media: query,
+          addEventListener() {},
+          removeEventListener() {},
+        }) as unknown as MediaQueryList,
+    );
+
+    const cats = [beanCatElement('18%', '12%'), beanCatElement('40%', '16%')];
+    const stop = startBeanCatWander(cats, [800, 2400]);
+
+    vi.advanceTimersByTime(799);
+    expect(cats[0]!.style.transition).toBe('');
+    expect(cats[1]!.style.transition).toBe('');
+
+    vi.advanceTimersByTime(1);
+    expect(cats[0]!.style.transition).toContain('left');
+    expect(cats[1]!.style.transition).toBe('');
+
+    vi.advanceTimersByTime(1600);
+    expect(cats[1]!.style.transition).toContain('left');
+
+    stop();
+  });
+});
+
+function beanCatElement(left: string, bottom: string): HTMLElement {
+  const element = document.createElement('div');
+  element.style.left = left;
+  element.style.bottom = bottom;
+  return element;
+}
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
