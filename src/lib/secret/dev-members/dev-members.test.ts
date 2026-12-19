@@ -16,6 +16,7 @@ import {
   pickVariantIndex,
   resolveMemberVisual,
   SPECIAL_CAT_VARIANTS,
+  STAR_MEMBER_ID,
   visibleMemberNickname,
 } from '~/lib/secret/dev-members';
 
@@ -210,15 +211,31 @@ describe('dev member visuals', () => {
     });
   });
 
-  it('returns null for modes without a visual mapping yet', () => {
+  it('maps Star to the placed gif and pause assets', () => {
+    const visual = resolveMemberVisual({ id: STAR_MEMBER_ID, mode: MEMBER_MODE.NAMED });
+    expect(visual).toEqual({
+      kind: 'animated',
+      src: '/assets/icons/secrets/lounge/cats/special/star_gif.gif',
+      pauseSrc: '/assets/icons/secrets/lounge/cats/star_pause.png',
+      iconSrc: '/assets/icons/secrets/lounge/cats/star_pause.png',
+      width: 568,
+      height: 611,
+    });
+  });
+
+  it('returns null for named members without a visual mapping yet', () => {
     expect(resolveMemberVisual({ id: 'star123', mode: MEMBER_MODE.NAMED })).toBeNull();
+    expect(resolveMemberVisual({ id: 'NCZ-000003', mode: MEMBER_MODE.NAMED })).toBeNull();
+    expect(resolveMemberVisual({ id: 'NCZ-000004', mode: MEMBER_MODE.NAMED })).toBeNull();
   });
 
   it('only places members with visuals in the lounge roster', () => {
     const lounge = getLoungeDevMembers();
     expect(lounge.length).toBeGreaterThan(0);
     expect(lounge.every((member) => member.visual && member.placement)).toBe(true);
-    expect(lounge.some((member) => member.mode === MEMBER_MODE.NAMED)).toBe(false);
+    expect(
+      lounge.filter((member) => member.mode === MEMBER_MODE.NAMED).map((member) => member.id),
+    ).toEqual([STAR_MEMBER_ID]);
 
     const earlGrey = lounge.find((member) => member.id === 'NCZ-000005');
     expect(earlGrey?.mode).toBe(MEMBER_MODE.SPECIAL_CAT);
@@ -240,13 +257,31 @@ describe('dev member visuals', () => {
     expect(john?.placement.bottom).toBe(27.2);
     expect(loungeMemberScale(john!.mode, john!.placement.scale ?? 1)).toBe(1.1);
     expect(john?.placement.zIndex).toBeGreaterThan(0);
+
+    const star = lounge.find((member) => member.id === STAR_MEMBER_ID);
+    expect(star?.mode).toBe(MEMBER_MODE.NAMED);
+    expect(star?.visual.src).toBe('/assets/icons/secrets/lounge/cats/special/star_gif.gif');
+    expect(Number.parseFloat(star?.placement.left ?? '')).toBeGreaterThanOrEqual(28);
+    expect(Number.parseFloat(star?.placement.left ?? '')).toBeLessThanOrEqual(50);
+    expect(star?.placement.bottom).toBe(27.2);
+    expect(loungeMemberScale(star!.mode, star!.placement.scale ?? 1)).toBe(1);
+    expect(star?.placement.zIndex).toBe(john?.placement.zIndex);
+
     const backEggBottom = Math.max(
       ...lounge
         .filter((member) => member.mode === MEMBER_MODE.EGG)
         .map((member) => member.placement.bottom),
     );
     expect(john!.placement.bottom).toBeGreaterThan(backEggBottom);
+    expect(star!.placement.bottom).toBeGreaterThan(backEggBottom);
     expect(john!.placement.zIndex!).toBeLessThan(
+      Math.min(
+        ...lounge
+          .filter((member) => member.mode === MEMBER_MODE.EGG)
+          .map((member) => member.placement.zIndex ?? 0),
+      ),
+    );
+    expect(star!.placement.zIndex!).toBeLessThan(
       Math.min(
         ...lounge
           .filter((member) => member.mode === MEMBER_MODE.EGG)

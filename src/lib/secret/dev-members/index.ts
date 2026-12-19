@@ -4,6 +4,7 @@ import { placeLoungeJohn } from '~/lib/secret/dev-members/john-placement';
 import { loungeMemberScale } from '~/lib/secret/dev-members/member-scale';
 import { placeLoungeMember } from '~/lib/secret/dev-members/placement';
 import { placeLoungeSpecial } from '~/lib/secret/dev-members/special-placement';
+import { placeLoungeStar } from '~/lib/secret/dev-members/star-placement';
 import { MEMBER_MODE } from '~/lib/secret/dev-members/types';
 import type {
   DevMember,
@@ -11,7 +12,7 @@ import type {
   MemberVisual,
 } from '~/lib/secret/dev-members/types';
 import { assertValidDevMembers } from '~/lib/secret/dev-members/validate';
-import { resolveMemberVisual } from '~/lib/secret/dev-members/visuals';
+import { resolveMemberVisual, STAR_MEMBER_ID } from '~/lib/secret/dev-members/visuals';
 
 export type {
   DevMember,
@@ -27,6 +28,7 @@ export {
   MEMBER_SPECIAL_CAT,
   MINI_CAT_VARIANTS,
   SPECIAL_CAT_VARIANTS,
+  STAR_MEMBER_ID,
 } from '~/lib/secret/dev-members/visuals';
 export {
   JOHN_MEMBER_SCALE,
@@ -41,6 +43,7 @@ export {
 } from '~/lib/secret/dev-members/special-placement';
 export { placeLoungeEggs, placeLoungeEgg, EGG_FLOOR } from '~/lib/secret/dev-members/egg-placement';
 export { placeLoungeJohn, JOHN_PLACE_BOUNDS } from '~/lib/secret/dev-members/john-placement';
+export { placeLoungeStar, STAR_PLACE_BOUNDS } from '~/lib/secret/dev-members/star-placement';
 export { visibleMemberNickname } from '~/lib/secret/dev-members/member-label';
 export { loungeFloorZIndex, LOUNGE_FLOOR_DEPTH } from '~/lib/secret/dev-members/lounge-floor';
 export {
@@ -103,9 +106,11 @@ export function getLoungeDevMembers(): readonly LoungeDevMember[] {
         ? (eggPlacementById.get(member.id) ?? { left: '50%', bottom: 8 })
         : member.mode === MEMBER_MODE.JOHN
           ? placeLoungeJohn()
-          : member.mode === MEMBER_MODE.MINI_CAT || member.mode === MEMBER_MODE.SPECIAL_CAT
-            ? placeLoungeSpecial(visual.width * loungeMemberScale(member.mode))
-            : placeLoungeMember();
+          : member.id === STAR_MEMBER_ID
+            ? placeLoungeStar()
+            : member.mode === MEMBER_MODE.MINI_CAT || member.mode === MEMBER_MODE.SPECIAL_CAT
+              ? placeLoungeSpecial(visual.width * loungeMemberScale(member.mode))
+              : placeLoungeMember();
 
     placed.push({
       ...member,

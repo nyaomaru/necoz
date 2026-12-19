@@ -97,6 +97,20 @@ const JOHN_VISUAL: MemberVisual = {
   height: 560,
 };
 
+/** Star is the mapped named member; other named members stay data-only. */
+export const STAR_MEMBER_ID = 'NCZ-000002';
+
+const STAR_PAUSE = '/assets/icons/secrets/lounge/cats/star_pause.png';
+
+const STAR_VISUAL: MemberVisual = {
+  kind: 'animated',
+  src: '/assets/icons/secrets/lounge/cats/special/star_gif.gif',
+  pauseSrc: STAR_PAUSE,
+  iconSrc: STAR_PAUSE,
+  width: 568,
+  height: 611,
+};
+
 /** Stable 0..n-1 pick from a member id (SSR-safe “random”). */
 export function pickVariantIndex(id: string, variantCount: number): number {
   if (variantCount <= 0) return 0;
@@ -126,7 +140,8 @@ function mappedSpecialCatVisual(memberId: string, size: 'mini' | 'cat'): MemberV
 /**
  * Mode → character visual mapping.
  * Mini cats use the special mini sprites; special cats use the matching native sprites.
- * Named members still have no assets. Returning null means the member is data-only until mapped.
+ * Named members stay data-only until a sprite is mapped by id.
+ * Returning null means the member is data-only until mapped.
  */
 export function resolveMemberVisual(
   member: Pick<DevMember, 'id' | 'mode' | 'egg'>,
@@ -145,7 +160,7 @@ export function resolveMemberVisual(
     case MEMBER_MODE.SPECIAL_CAT:
       return mappedSpecialCatVisual(member.id, 'cat');
     case MEMBER_MODE.NAMED:
-      return null;
+      return member.id === STAR_MEMBER_ID ? STAR_VISUAL : null;
     case MEMBER_MODE.JOHN:
       return JOHN_VISUAL;
     default:
