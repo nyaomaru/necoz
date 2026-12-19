@@ -3,27 +3,31 @@ import SocialLinks from "~/components/ui/layout/SocialLinks.astro";
 import MailDialogTrigger from "~/components/ui/mail/mail-dialog-trigger";
 import { PORTFOLIO_URL } from "~/lib/site-links";
 import { MEDIA_QUERIES } from "~/styles/breakpoints.mjs";
+import logoSvg from "../../../../public/assets/necoz_logo.svg?raw";
 
 type Props = {
   /** Destination used by the Necoz logo link. */
   homeHref?: string;
+  /** Green and black styling for the secret room. */
+  theme?: "default" | "room";
 };
 
-const { homeHref = "#top" } = Astro.props as Props;
+const { homeHref = "#top", theme = "default" } = Astro.props as Props;
+const inlineLogo = logoSvg.replaceAll('fill="#535356"', 'fill="currentColor"');
 ---
 
-<header class="stage-header">
+<header class:list={["stage-header", { "stage-header--room": theme === "room", "stage-header--top": homeHref === "#top" }]}>
   <picture class="header-clouds" aria-hidden="true">
     <source
-      srcset="/assets/backgrounds/smartphone_header-and-footer.png"
+      srcset={theme === "room" ? "/assets/backgrounds/smartphone-header-and-footer-green.png" : "/assets/backgrounds/smartphone_header-and-footer.png"}
       media={MEDIA_QUERIES.phone}
     />
-    <img src="/assets/backgrounds/header-and-footer.png" alt="Necoz header background" />
+    <img src={theme === "room" ? "/assets/backgrounds/header-and-footer-green.png" : "/assets/backgrounds/header-and-footer.png"} alt="Necoz header background" />
   </picture>
   <div class="header-overlay">
     <div class="brand">
       <a href={homeHref} aria-label="Necoz home">
-        <img src="/assets/necoz_logo.svg" alt="Necoz" />
+        <span class="brand-logo" aria-hidden="true" set:html={inlineLogo} />
       </a>
     </div>
     <div class="links">
@@ -87,28 +91,25 @@ const { homeHref = "#top" } = Astro.props as Props;
     display: inline-block;
   }
 
-  .brand img {
+  .brand-logo {
+    display: block;
     width: 10.5rem;
+    color: #535356;
+  }
+
+  .brand-logo :global(svg) {
+    display: block;
+    width: 100%;
     height: auto;
   }
 
-  .brand a::after {
-    position: absolute;
-    inset: 0;
-    content: "";
-    background: #9cd354;
-    mask: url("/assets/necoz_logo.svg") center / contain no-repeat;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .brand a:focus-visible::after {
-    opacity: 1;
+  .brand a:focus-visible .brand-logo {
+    color: #9cd354;
   }
 
   @media (hover: hover) {
-    .brand a:hover::after {
-      opacity: 1;
+    .stage-header:not(.stage-header--top) .brand a:hover .brand-logo {
+      color: #9cd354;
     }
   }
 
@@ -219,6 +220,22 @@ const { homeHref = "#top" } = Astro.props as Props;
     content: url("/assets/icons/portfolio_green.png");
   }
 
+  .stage-header--room .brand-logo { color: #000; }
+  .stage-header--room .brand a:focus-visible .brand-logo { color: #e9ff66; }
+  @media (hover: hover) {
+    .stage-header--room:not(.stage-header--top) .brand a:hover .brand-logo { color: #e9ff66; }
+  }
+  .stage-header--room .social-menu { background-image: url("/assets/icons/menu_green.png"); }
+  .stage-header--room .social-menu :global(.mail-dialog-trigger)::after,
+  .stage-header--room .social-menu :global(.icon-link)::after { background: #171717; }
+  .stage-header--room .social-menu :global(.mail-dialog-trigger__icon) { content: url("/assets/icons/icon_mail_yellow.png"); }
+  .stage-header--room .social-menu :global(.social-link--github) { content: url("/assets/icons/icon_github_yellow.png"); }
+  .stage-header--room .social-menu :global(.social-link--linkedin) { content: url("/assets/icons/icon_linkedin_yellow.png"); }
+  .stage-header--room .social-menu :global(.social-link--x) { content: url("/assets/icons/icon_x_yellow.png"); }
+  .stage-header--room .portfolio-link img { content: url("/assets/icons/portfolio_green.png"); }
+  .stage-header--room .portfolio-link:hover img,
+  .stage-header--room .portfolio-link:focus-visible img { content: url("/assets/icons/portfolio_yellow.png"); }
+
   :global(.icon-link:hover) {
     opacity: 1;
   }
@@ -240,7 +257,7 @@ const { homeHref = "#top" } = Astro.props as Props;
       margin: 1.5rem 1.5rem;
     }
 
-    .brand img {
+    .brand-logo {
       width: 6.375rem;
     }
 
@@ -264,7 +281,7 @@ const { homeHref = "#top" } = Astro.props as Props;
       margin: 1.5rem 1.5rem;
     }
 
-    .brand img {
+    .brand-logo {
       width: 4.875rem;
     }
 
@@ -311,7 +328,7 @@ const { homeHref = "#top" } = Astro.props as Props;
       margin-top: -1rem;
     }
 
-    .brand img {
+    .brand-logo {
       width: 5rem;
     }
 
