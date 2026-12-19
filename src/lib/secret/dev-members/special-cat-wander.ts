@@ -98,7 +98,7 @@ export function clampSpecialCatTarget(
   };
 }
 
-/** Next hop: fixed distance, random direction, always stays on the special floor. */
+/** Next hop: fixed horizontal step, random left or right, same floor depth. */
 export function nextSpecialCatStep(
   current: SpecialCatTarget,
   widthPct: number,
@@ -107,17 +107,23 @@ export function nextSpecialCatStep(
 ): SpecialCatTarget {
   const origin = clampSpecialCatTarget(current, widthPct);
   const step = specialCatStepPercent(mode);
+  const span = specialSpawnSpan(origin.bottom, widthPct);
+  const preferRight = random() >= 0.5;
+  const directions = preferRight ? [1, -1] : [-1, 1];
 
-  for (let attempt = 0; attempt < 16; attempt += 1) {
-    const angle = random() * Math.PI * 2;
+  for (const direction of directions) {
     const candidate = {
-      left: origin.left + Math.cos(angle) * step,
-      bottom: origin.bottom + Math.sin(angle) * step,
+      left: origin.left + direction * step,
+      bottom: origin.bottom,
     };
     if (isInsideSpecialCatBounds(candidate, widthPct)) return candidate;
   }
 
-  return stepTowardCenter(origin, widthPct, step);
+  const direction = span.leftMax - origin.left >= origin.left - span.leftMin ? 1 : -1;
+  return {
+    left: clamp(origin.left + direction * step, span.leftMin, span.leftMax),
+    bottom: origin.bottom,
+  };
 }
 
 export function nextSpecialCatDurations(
@@ -198,17 +204,9 @@ function wanderStep(
   const target = nextSpecialCatStep(current, widthPct, mode);
   const { moveMs, waitMs } = nextSpecialCatDurations(mode);
 
-  // While walking, use the front-most point of the hop so overlaps read correctly mid-move.
-  applySpecialCatPose(element, target, Math.min(current.bottom, target.bottom));
-  element.style.transition = `left ${moveMs}ms cubic-bezier(0.4, 0.05, 0.6, 0.95), bottom ${moveMs}ms cubic-bezier(0.4, 0.05, 0.6, 0.95)`;
+  applySpecialCatPose(element, target, target.bottom);
+  element.style.transition = `left ${moveMs}ms cubic-bezier(0.4, 0.05, 0.6, 0.95)`;
 
-  schedule(
-    signal,
-    () => {
-      element.style.zIndex = String(loungeFloorZIndex(target.bottom));
-    },
-    moveMs,
-  );
   schedule(signal, () => wanderStep(element, mode, widthPct, signal), moveMs + waitMs);
 }
 
@@ -225,30 +223,6 @@ function applySpecialCatPose(
   element.style.left = `${target.left.toFixed(2)}%`;
   element.style.bottom = `${target.bottom.toFixed(2)}%`;
   element.style.zIndex = String(loungeFloorZIndex(depthBottom));
-}
-
-function stepTowardCenter(
-  origin: SpecialCatTarget,
-  widthPct: number,
-  step: number,
-): SpecialCatTarget {
-  const bottom = (SPECIAL_CAT_WANDER_BOUNDS.bottomMin + SPECIAL_CAT_WANDER_BOUNDS.bottomMax) / 2;
-  const span = specialSpawnSpan(bottom, widthPct);
-  const center = {
-    left: (span.leftMin + span.leftMax) / 2,
-    bottom,
-  };
-  const dx = center.left - origin.left;
-  const dy = center.bottom - origin.bottom;
-  const length = Math.hypot(dx, dy) || 1;
-
-  return clampSpecialCatTarget(
-    {
-      left: origin.left + (dx / length) * step,
-      bottom: origin.bottom + (dy / length) * step,
-    },
-    widthPct,
-  );
 }
 
 function readMemberMode(element: HTMLElement): MemberMode {

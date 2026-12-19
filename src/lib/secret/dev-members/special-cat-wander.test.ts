@@ -34,30 +34,31 @@ describe('special cat wander', () => {
     expect(specialCatStepPercent(MEMBER_MODE.SPECIAL_CAT)).toBe(SPECIAL_CAT_STEP_PERCENT);
   });
 
-  it('moves a fixed distance in a random direction without leaving the special floor', () => {
+  it('moves a fixed horizontal distance and keeps the same floor depth', () => {
     for (const [width, mode] of [
       [CAT_WIDTH, MEMBER_MODE.SPECIAL_CAT],
       [MINI_WIDTH, MEMBER_MODE.MINI_CAT],
     ] as const) {
       const widthPct = specialDisplayedWidthPct(width, mode);
       const origin = clampSpecialCatTarget({ left: 32, bottom: 11.5 }, widthPct);
-      // Horizontal hops stay inside the narrow floor band even with the larger steps.
-      const angles = [0, 0.5];
+      const draws = [0.2, 0.8];
       let index = 0;
-      const random = () => angles[index++ % angles.length]!;
+      const random = () => draws[index++ % draws.length]!;
       const step = specialCatStepPercent(mode);
 
-      for (let hop = 0; hop < angles.length; hop += 1) {
-        const next = nextSpecialCatStep(origin, widthPct, mode, random);
-        const distance = Math.hypot(next.left - origin.left, next.bottom - origin.bottom);
+      const leftHop = nextSpecialCatStep(origin, widthPct, mode, random);
+      const rightHop = nextSpecialCatStep(origin, widthPct, mode, random);
 
-        expect(isInsideSpecialCatBounds(next, widthPct)).toBe(true);
-        expect(distance).toBeCloseTo(step, 5);
-      }
+      expect(isInsideSpecialCatBounds(leftHop, widthPct)).toBe(true);
+      expect(isInsideSpecialCatBounds(rightHop, widthPct)).toBe(true);
+      expect(leftHop.bottom).toBe(origin.bottom);
+      expect(rightHop.bottom).toBe(origin.bottom);
+      expect(leftHop.left).toBeCloseTo(origin.left - step, 5);
+      expect(rightHop.left).toBeCloseTo(origin.left + step, 5);
     }
   });
 
-  it('keeps corner hops on the floor and left of the eggs', () => {
+  it('turns back from the floor edge without changing depth or leaving the eggs', () => {
     for (const [width, mode] of [
       [CAT_WIDTH, MEMBER_MODE.SPECIAL_CAT],
       [MINI_WIDTH, MEMBER_MODE.MINI_CAT],
@@ -68,17 +69,11 @@ describe('special cat wander', () => {
         widthPct,
       );
       const origin = { left: span.left, bottom: span.bottom };
-      const sequence = [0.625, 0.75, 0.875, 0];
-      let index = 0;
-      const random = () => sequence[Math.min(index++, sequence.length - 1)]!;
-
-      const next = nextSpecialCatStep(origin, widthPct, mode, random);
-      const distance = Math.hypot(next.left - origin.left, next.bottom - origin.bottom);
+      const next = nextSpecialCatStep(origin, widthPct, mode, () => 0.1);
       const floor = phoneFloorAt(next.bottom);
 
       expect(isInsideSpecialCatBounds(next, widthPct)).toBe(true);
-      expect(distance).toBeCloseTo(specialCatStepPercent(mode), 5);
-      expect(next.left).toBeGreaterThan(origin.left);
+      expect(next.left - origin.left).toBeCloseTo(specialCatStepPercent(mode), 5);
       expect(next.bottom).toBe(origin.bottom);
       expect(next.left).toBeGreaterThanOrEqual(floor.left + SPECIAL_PLACE_MARGIN - 0.01);
       expect(next.left + widthPct).toBeLessThanOrEqual(SPECIAL_EGG_FLOCK_LEFT - 2 + 0.01);
