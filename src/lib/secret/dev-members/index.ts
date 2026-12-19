@@ -62,7 +62,6 @@ export function getLoungeDevMembers(): readonly LoungeDevMember[] {
   const eggPlacementById = new Map(eggIds.map((id, index) => [id, eggPlacements[index]!]));
 
   const placed: LoungeDevMember[] = [];
-  let beanIndex = 0;
 
   for (const member of visualMembers) {
     const visual = resolveMemberVisual(member);
@@ -73,7 +72,7 @@ export function getLoungeDevMembers(): readonly LoungeDevMember[] {
         ? (eggPlacementById.get(member.id) ?? { left: '50%', bottom: 8 })
         : member.mode === 6
           ? placeLoungeJohn()
-          : placeLoungeMember(member.id, beanIndex++);
+          : placeLoungeMember();
 
     placed.push({
       ...member,

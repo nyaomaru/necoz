@@ -51,10 +51,10 @@ describe('dev members dataset', () => {
     expect(highModes.length).toBeGreaterThan(0);
     expect(highModes.every((member) => member.nickname && member.nickname.length > 0)).toBe(true);
 
-    expect(getDevMemberById('johnnylemonny')?.nickname).toBe('John');
+    expect(getDevMemberById('NCZ-000001')?.nickname).toBe('John');
     expect(visibleMemberNickname('𝗝𝗼𝗵𝗻', 'John')).toBeUndefined();
-    expect(getDevMemberById('star123')?.nickname).toBe('Star Cat ⭐');
-    expect(getDevMemberById('antonioprosperi2svg')?.nickname).toBe('Bee Ladybug Cat 🐝🐞');
+    expect(getDevMemberById('NCZ-000002')?.nickname).toBe('Star Cat ⭐');
+    expect(getDevMemberById('NCZ-000003')?.nickname).toBe('Bee Ladybug Cat 🐝🐞');
 
     expect(
       getDevMembers()
@@ -64,7 +64,7 @@ describe('dev members dataset', () => {
   });
 
   it('looks up members by stable id', () => {
-    const nyaomaru = getDevMemberById('nyaomaru');
+    const nyaomaru = getDevMemberById('NCZ-000006');
     expect(nyaomaru?.name).toBe('nyaomaru');
     expect(nyaomaru?.note).toBe('Small. Simple. Useful.');
     expect(nyaomaru?.link).toBe('https://dev.to/nyaomaru');
@@ -72,7 +72,7 @@ describe('dev members dataset', () => {
   });
 
   it('preserves unicode display names', () => {
-    const member = getDevMemberById('johnnylemonny');
+    const member = getDevMemberById('NCZ-000001');
     expect(member?.name).toBe('𝗝𝗼𝗵𝗻');
   });
 });
@@ -154,10 +154,10 @@ describe('dev member visuals', () => {
       lounge.some((member) => member.mode === 3 || member.mode === 4 || member.mode === 5),
     ).toBe(false);
 
-    const nyaomaru = lounge.find((member) => member.id === 'nyaomaru');
+    const nyaomaru = lounge.find((member) => member.id === 'NCZ-000006');
     expect(nyaomaru).toBeUndefined();
 
-    const john = lounge.find((member) => member.id === 'johnnylemonny');
+    const john = lounge.find((member) => member.id === 'NCZ-000001');
     expect(john?.mode).toBe(6);
     expect(john?.visual.src).toBe('/assets/icons/cats/john_gif.gif');
     expect(Number.parseFloat(john?.placement.left ?? '')).toBeGreaterThanOrEqual(18);
