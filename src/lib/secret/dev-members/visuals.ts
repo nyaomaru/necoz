@@ -180,14 +180,14 @@ export function pickVariantIndex(id: string, variantCount: number): number {
 
 function staticVisual(variant: {
   src: string;
-  offSrc: string;
+  offSrc?: string;
   width: number;
   height: number;
 }): MemberVisual {
   return {
     kind: 'static',
     src: variant.src,
-    offSrc: variant.offSrc,
+    ...(variant.offSrc ? { offSrc: variant.offSrc } : {}),
     iconSrc: variant.src,
     width: variant.width,
     height: variant.height,
@@ -215,7 +215,7 @@ export function resolveMemberVisual(
     }
     case MEMBER_MODE.BEAN_CAT: {
       const variant = BEAN_CAT_VARIANTS[pickVariantIndex(member.id, BEAN_CAT_VARIANTS.length)]!;
-      return staticVisual({ ...variant, offSrc: OFF_CAT });
+      return staticVisual(variant);
     }
     case MEMBER_MODE.MINI_CAT:
       return mappedSpecialCatVisual(member.id, 'mini');

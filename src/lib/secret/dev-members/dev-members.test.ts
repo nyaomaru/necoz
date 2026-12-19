@@ -265,13 +265,13 @@ describe('dev member visuals', () => {
     });
   });
 
-  it('maps lights-off sprites for lounge cats and leaves eggs without one', () => {
+  it('maps lights-off sprites for lounge cats and leaves eggs and bean cats without one', () => {
     expect(
       resolveMemberVisual({ id: 'leob', mode: MEMBER_MODE.EGG, egg: 'egg' })?.offSrc,
     ).toBeUndefined();
-    expect(resolveMemberVisual({ id: 'NCZ-000012', mode: MEMBER_MODE.BEAN_CAT })?.offSrc).toBe(
-      '/assets/icons/secrets/lounge/cats/special/off_cat.png',
-    );
+    expect(
+      resolveMemberVisual({ id: 'NCZ-000012', mode: MEMBER_MODE.BEAN_CAT })?.offSrc,
+    ).toBeUndefined();
     expect(resolveMemberVisual({ id: 'NCZ-000011', mode: MEMBER_MODE.MINI_CAT })?.offSrc).toBe(
       '/assets/icons/secrets/lounge/cats/special/off_mini-cat.png',
     );
