@@ -97,7 +97,7 @@ const JOHN_VISUAL: MemberVisual = {
   height: 560,
 };
 
-/** Star is the mapped named member; other named members stay data-only. */
+/** Star is a mapped named member; other unmapped named members stay data-only. */
 export const STAR_MEMBER_ID = 'NCZ-000002';
 
 const STAR_PAUSE = '/assets/icons/secrets/lounge/cats/star_pause.png';
@@ -109,6 +109,25 @@ const STAR_VISUAL: MemberVisual = {
   iconSrc: STAR_PAUSE,
   width: 568,
   height: 611,
+};
+
+/** Bee Ladybug is a mapped named member. */
+export const BEE_MEMBER_ID = 'NCZ-000003';
+
+const BEE_PAUSE = '/assets/icons/secrets/lounge/cats/bee-lady-bug_pause.png';
+
+const BEE_VISUAL: MemberVisual = {
+  kind: 'animated',
+  src: '/assets/icons/secrets/lounge/cats/special/bee-lady-bug_gif.gif',
+  pauseSrc: BEE_PAUSE,
+  iconSrc: BEE_PAUSE,
+  width: 475,
+  height: 565,
+};
+
+const NAMED_VISUALS: Readonly<Record<string, MemberVisual>> = {
+  [STAR_MEMBER_ID]: STAR_VISUAL,
+  [BEE_MEMBER_ID]: BEE_VISUAL,
 };
 
 /** Stable 0..n-1 pick from a member id (SSR-safe “random”). */
@@ -160,7 +179,7 @@ export function resolveMemberVisual(
     case MEMBER_MODE.SPECIAL_CAT:
       return mappedSpecialCatVisual(member.id, 'cat');
     case MEMBER_MODE.NAMED:
-      return member.id === STAR_MEMBER_ID ? STAR_VISUAL : null;
+      return NAMED_VISUALS[member.id] ?? null;
     case MEMBER_MODE.JOHN:
       return JOHN_VISUAL;
     default:

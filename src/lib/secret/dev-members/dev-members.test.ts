@@ -16,6 +16,9 @@ import {
   pickVariantIndex,
   resolveMemberVisual,
   SPECIAL_CAT_VARIANTS,
+  BEE_MEMBER_ID,
+  LOUNGE_BACK_PHONE_WIDTH,
+  loungeBackSpritesOverlap,
   STAR_MEMBER_ID,
   visibleMemberNickname,
 } from '~/lib/secret/dev-members';
@@ -223,9 +226,20 @@ describe('dev member visuals', () => {
     });
   });
 
+  it('maps Bee Ladybug to the placed gif and pause assets', () => {
+    const visual = resolveMemberVisual({ id: BEE_MEMBER_ID, mode: MEMBER_MODE.NAMED });
+    expect(visual).toEqual({
+      kind: 'animated',
+      src: '/assets/icons/secrets/lounge/cats/special/bee-lady-bug_gif.gif',
+      pauseSrc: '/assets/icons/secrets/lounge/cats/bee-lady-bug_pause.png',
+      iconSrc: '/assets/icons/secrets/lounge/cats/bee-lady-bug_pause.png',
+      width: 475,
+      height: 565,
+    });
+  });
+
   it('returns null for named members without a visual mapping yet', () => {
     expect(resolveMemberVisual({ id: 'star123', mode: MEMBER_MODE.NAMED })).toBeNull();
-    expect(resolveMemberVisual({ id: 'NCZ-000003', mode: MEMBER_MODE.NAMED })).toBeNull();
     expect(resolveMemberVisual({ id: 'NCZ-000004', mode: MEMBER_MODE.NAMED })).toBeNull();
   });
 
@@ -235,7 +249,7 @@ describe('dev member visuals', () => {
     expect(lounge.every((member) => member.visual && member.placement)).toBe(true);
     expect(
       lounge.filter((member) => member.mode === MEMBER_MODE.NAMED).map((member) => member.id),
-    ).toEqual([STAR_MEMBER_ID]);
+    ).toEqual([STAR_MEMBER_ID, BEE_MEMBER_ID]);
 
     const earlGrey = lounge.find((member) => member.id === 'NCZ-000005');
     expect(earlGrey?.mode).toBe(MEMBER_MODE.SPECIAL_CAT);
@@ -267,6 +281,33 @@ describe('dev member visuals', () => {
     expect(loungeMemberScale(star!.mode, star!.placement.scale ?? 1)).toBe(1);
     expect(star?.placement.zIndex).toBe(john?.placement.zIndex);
 
+    const bee = lounge.find((member) => member.id === BEE_MEMBER_ID);
+    expect(bee?.mode).toBe(MEMBER_MODE.NAMED);
+    expect(bee?.visual.src).toBe('/assets/icons/secrets/lounge/cats/special/bee-lady-bug_gif.gif');
+    expect(Number.parseFloat(bee?.placement.left ?? '')).toBeGreaterThanOrEqual(28);
+    expect(
+      Number.parseFloat(bee?.placement.left ?? '') + LOUNGE_BACK_PHONE_WIDTH.bee,
+    ).toBeLessThanOrEqual(72.2);
+    expect(bee?.placement.bottom).toBe(27.2);
+    expect(loungeMemberScale(bee!.mode, bee!.placement.scale ?? 1)).toBe(1);
+    expect(bee?.placement.zIndex).toBe(john?.placement.zIndex);
+    expect(
+      loungeBackSpritesOverlap(
+        Number.parseFloat(bee!.placement.left),
+        LOUNGE_BACK_PHONE_WIDTH.bee,
+        [
+          {
+            left: Number.parseFloat(john!.placement.left),
+            width: LOUNGE_BACK_PHONE_WIDTH.john,
+          },
+          {
+            left: Number.parseFloat(star!.placement.left),
+            width: LOUNGE_BACK_PHONE_WIDTH.star,
+          },
+        ],
+      ),
+    ).toBe(false);
+
     const backEggBottom = Math.max(
       ...lounge
         .filter((member) => member.mode === MEMBER_MODE.EGG)
@@ -274,6 +315,7 @@ describe('dev member visuals', () => {
     );
     expect(john!.placement.bottom).toBeGreaterThan(backEggBottom);
     expect(star!.placement.bottom).toBeGreaterThan(backEggBottom);
+    expect(bee!.placement.bottom).toBeGreaterThan(backEggBottom);
     expect(john!.placement.zIndex!).toBeLessThan(
       Math.min(
         ...lounge
@@ -282,6 +324,13 @@ describe('dev member visuals', () => {
       ),
     );
     expect(star!.placement.zIndex!).toBeLessThan(
+      Math.min(
+        ...lounge
+          .filter((member) => member.mode === MEMBER_MODE.EGG)
+          .map((member) => member.placement.zIndex ?? 0),
+      ),
+    );
+    expect(bee!.placement.zIndex!).toBeLessThan(
       Math.min(
         ...lounge
           .filter((member) => member.mode === MEMBER_MODE.EGG)
