@@ -236,7 +236,7 @@ describe('dev member visuals', () => {
     expect(Number.parseFloat(john?.placement.left ?? '')).toBeGreaterThanOrEqual(28);
     expect(Number.parseFloat(john?.placement.left ?? '')).toBeLessThanOrEqual(50);
     expect(john?.placement.bottom).toBe(27.2);
-    expect(loungeMemberScale(john!.mode, john!.placement.scale ?? 1)).toBe(1.2);
+    expect(loungeMemberScale(john!.mode, john!.placement.scale ?? 1)).toBe(1.1);
     expect(john?.placement.zIndex).toBeGreaterThan(0);
     const backEggBottom = Math.max(
       ...lounge

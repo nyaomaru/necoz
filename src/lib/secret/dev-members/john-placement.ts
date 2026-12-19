@@ -3,7 +3,7 @@ import type { LoungeMemberPlacement } from '~/lib/secret/dev-members/types';
 
 /**
  * Stationary John spawn on the back of the lounge floor.
- * Displayed phone width is ~13.1% at 1.2×; the mobile floor at bottom 27.2
+ * Displayed phone width is ~12.0% at 1.1×; the mobile floor at bottom 27.2
  * is about 23.6–76.2%, and the egg flock starts near left 65.4.
  * Depth stays at the back edge so only the horizontal position is random.
  */
