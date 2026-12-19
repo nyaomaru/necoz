@@ -17,7 +17,7 @@ export const SPECIAL_PLACE_BOUNDS = {
 } as const;
 
 /**
- * Stationary lounge spawn for mini cats and special cats.
+ * Initial lounge spawn for mini cats and special cats.
  * `spriteWidthPx` is the displayed width after any mini scale.
  */
 export function placeLoungeSpecial(

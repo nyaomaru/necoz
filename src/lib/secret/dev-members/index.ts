@@ -46,6 +46,12 @@ export {
   startBeanCatWander,
 } from '~/lib/secret/dev-members/bean-cat-wander';
 export {
+  MINI_CAT_TIMING,
+  SPECIAL_CAT_TIMING,
+  SPECIAL_CAT_WANDER_BOUNDS,
+  startSpecialCatWander,
+} from '~/lib/secret/dev-members/special-cat-wander';
+export {
   assertValidDevMembers,
   isDevMember,
   isDevProfileUrl,
