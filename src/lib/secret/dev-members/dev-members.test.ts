@@ -266,7 +266,7 @@ describe('dev member visuals', () => {
     expect(visual).toEqual({
       kind: 'animated',
       src: '/assets/icons/secrets/lounge/cats/special/star_gif.gif',
-      pauseSrc: '/assets/icons/secrets/lounge/cats/special/STAR_pause.png',
+      pauseSrc: '/assets/icons/secrets/lounge/cats/special/star_pause.png',
       offSrc: '/assets/icons/secrets/lounge/cats/special/off_star.png',
       iconSrc: '/assets/icons/secrets/lounge/cats/star_pause.png',
       width: 568,
@@ -292,9 +292,9 @@ describe('dev member visuals', () => {
     expect(visual).toEqual({
       kind: 'animated',
       src: '/assets/icons/secrets/lounge/cats/special/rept-clip_gif.gif',
-      pauseSrc: '/assets/icons/secrets/lounge/cats/special/rept_clip_pause.png',
+      pauseSrc: '/assets/icons/secrets/lounge/cats/special/rept-clip_pause.png',
       offSrc: '/assets/icons/secrets/lounge/cats/special/off_rept-clip.png',
-      iconSrc: '/assets/icons/secrets/lounge/cats/rept-clip_pause.png',
+      iconSrc: '/assets/icons/secrets/lounge/cats/special/rept-clip_pause.png',
       width: 520,
       height: 540,
     });

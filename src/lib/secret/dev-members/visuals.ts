@@ -116,7 +116,7 @@ const JOHN_VISUAL: MemberVisual = {
 /** Star is a mapped named member; other unmapped named members stay data-only. */
 export const STAR_MEMBER_ID = 'NCZ-000002';
 
-const STAR_PAUSE = '/assets/icons/secrets/lounge/cats/special/STAR_pause.png';
+const STAR_PAUSE = '/assets/icons/secrets/lounge/cats/special/star_pause.png';
 const STAR_ICON = '/assets/icons/secrets/lounge/cats/star_pause.png';
 
 const STAR_VISUAL: MemberVisual = {
@@ -148,8 +148,8 @@ const BEE_VISUAL: MemberVisual = {
 /** ReptClip is a mapped named member. */
 export const REPT_MEMBER_ID = 'NCZ-000004';
 
-const REPT_PAUSE = '/assets/icons/secrets/lounge/cats/special/rept_clip_pause.png';
-const REPT_ICON = '/assets/icons/secrets/lounge/cats/rept-clip_pause.png';
+const REPT_PAUSE = '/assets/icons/secrets/lounge/cats/special/rept-clip_pause.png';
+const REPT_ICON = REPT_PAUSE;
 
 const REPT_VISUAL: MemberVisual = {
   kind: 'animated',
