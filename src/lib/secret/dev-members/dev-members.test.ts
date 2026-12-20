@@ -104,8 +104,8 @@ describe('dev members dataset', () => {
       true,
     );
 
-    expect(getDevMemberById('NCZ-000001')?.nickname).toBe('John');
-    expect(visibleMemberNickname('𝗝𝗼𝗵𝗻', 'John')).toBeUndefined();
+    expect(getDevMemberById('NCZ-000001')?.nickname).toBe('Magic Hand Cat 🪄');
+    expect(visibleMemberNickname('𝗝𝗼𝗵𝗻', 'Magic Hand Cat 🪄')).toBe('Magic Hand Cat 🪄');
     expect(getDevMemberById('NCZ-000002')?.nickname).toBe('Star Cat ⭐');
     expect(getDevMemberById('NCZ-000003')?.nickname).toBe('Bee Ladybug Cat 🐝🐞');
 
