@@ -116,7 +116,7 @@ export const officeProjects: OfficeProject[] = [
     animated: false,
     interactive: false,
     desktop: { left: '41.5%', bottom: 6.4 },
-    phone: { left: '26.2%', bottom: 8.8 },
+    phone: { left: '28.2%', bottom: 8.8 },
     zIndex: 4,
   },
   {
