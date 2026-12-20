@@ -17,6 +17,10 @@ export type OfficeProject = {
   /** Footer / dialog icon path. Defaults to /assets/icons/secrets/office/secret-office-${slug}-icon.png. */
   iconSrc?: string;
   zIndex?: number;
+  /** Phone-only size multiplier. Desktop keeps the native project width. */
+  phoneScale?: number;
+  /** Phone-only stacking override. Desktop keeps `zIndex`. */
+  phoneZIndex?: number;
 };
 
 export const officeProjects: OfficeProject[] = [
@@ -95,7 +99,9 @@ export const officeProjects: OfficeProject[] = [
     height: 805,
     desktop: { left: '34.8%', bottom: 10 },
     phone: { left: '43.9%', bottom: 10.3 },
+    phoneScale: 1.2,
     zIndex: 3,
+    phoneZIndex: 5,
     iconWidth: 414,
     iconHeight: 356,
     description:
@@ -110,7 +116,7 @@ export const officeProjects: OfficeProject[] = [
     animated: false,
     interactive: false,
     desktop: { left: '41.5%', bottom: 6.4 },
-    phone: { left: '24.2%', bottom: 7.6 },
+    phone: { left: '24.2%', bottom: 8.8 },
     zIndex: 4,
   },
   {
