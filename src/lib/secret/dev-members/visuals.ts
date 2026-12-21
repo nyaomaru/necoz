@@ -58,6 +58,15 @@ const BEAN_CAT_VARIANTS = [
   { src: '/assets/icons/secrets/lounge/cats/bean-cat_04.png', width: 230, height: 130 },
 ] as const;
 
+const EVANGELINE_ROME_BEAN_CAT = {
+  id: 'NCZ-000063',
+  visual: {
+    src: '/assets/icons/secrets/lounge/cats/bean-cat_05.png',
+    width: 195,
+    height: 130,
+  },
+} as const;
+
 const SPECIAL_CAT_NAMES = ['earl-gray', 'fire', 'ninja', 'passion', 'quantum', 'whale'] as const;
 type SpecialCatName = (typeof SPECIAL_CAT_NAMES)[number];
 
@@ -214,6 +223,10 @@ export function resolveMemberVisual(
       return EGG_VISUALS[variant] ?? EGG_VISUALS.egg;
     }
     case MEMBER_MODE.BEAN_CAT: {
+      if (member.id === EVANGELINE_ROME_BEAN_CAT.id) {
+        return staticVisual(EVANGELINE_ROME_BEAN_CAT.visual);
+      }
+
       const variant = BEAN_CAT_VARIANTS[pickVariantIndex(member.id, BEAN_CAT_VARIANTS.length)]!;
       return staticVisual(variant);
     }
