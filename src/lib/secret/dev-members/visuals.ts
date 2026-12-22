@@ -43,8 +43,8 @@ const EGG_VISUALS: Record<EggVariant, MemberVisual> = {
   'hatching-egg': {
     kind: 'animated',
     src: '/assets/icons/secrets/lounge/cats/hatching-egg.gif',
-    pauseSrc: EGG_PAUSE,
-    iconSrc: EGG_PAUSE,
+    pauseSrc: '/assets/icons/secrets/lounge/cats/hatching-egg_pause.png',
+    iconSrc: '/assets/icons/secrets/lounge/cats/hatching-egg_pause.png',
     width: 280,
     height: 255,
   },
