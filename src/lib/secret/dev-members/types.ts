@@ -16,8 +16,8 @@ export const NICKNAME_MEMBER_MODES: ReadonlySet<MemberMode> = new Set([
   MEMBER_MODE.JOHN,
 ]);
 
-/** Egg sprite keys (maps to egg_gif / egg-01_gif / …). */
-export const EGG_VARIANTS = ['egg', 'egg-01', 'egg-02', 'egg-03'] as const;
+/** Egg sprite keys. */
+export const EGG_VARIANTS = ['egg', 'egg-01', 'egg-02', 'egg-03', 'hatching-egg'] as const;
 export type EggVariant = (typeof EGG_VARIANTS)[number];
 
 export type DevMember = {

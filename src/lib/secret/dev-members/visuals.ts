@@ -40,6 +40,14 @@ const EGG_VISUALS: Record<EggVariant, MemberVisual> = {
     width: 280,
     height: 215,
   },
+  'hatching-egg': {
+    kind: 'animated',
+    src: '/assets/icons/secrets/lounge/cats/hatching-egg.gif',
+    pauseSrc: EGG_PAUSE,
+    iconSrc: EGG_PAUSE,
+    width: 280,
+    height: 255,
+  },
 };
 
 const OFF_CAT = '/assets/icons/secrets/lounge/cats/special/off_cat.png';
