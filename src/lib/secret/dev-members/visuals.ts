@@ -76,7 +76,7 @@ const EVANGELINE_ROME_BEAN_CAT = {
 } as const;
 
 const SPECIAL_CAT_NAMES = ['earl-gray', 'fire', 'ninja', 'passion', 'quantum', 'whale'] as const;
-type SpecialCatName = (typeof SPECIAL_CAT_NAMES)[number];
+type SpecialCatName = (typeof SPECIAL_CAT_NAMES)[number] | 'csm' | 'gulnur';
 
 const MINI_CAT_SIZE = { width: 625, height: 415 } as const;
 const SPECIAL_CAT_SIZE = { width: 585, height: 440 } as const;
@@ -116,6 +116,8 @@ export const MEMBER_SPECIAL_CAT: Readonly<Record<string, SpecialCatName>> = {
   'NCZ-000009': 'fire',
   'NCZ-000010': 'whale',
   'NCZ-000011': 'ninja',
+  'NCZ-000017': 'gulnur',
+  'NCZ-000021': 'csm',
 };
 
 const JOHN_PAUSE = '/assets/icons/secrets/lounge/cats/john_pause.png';
