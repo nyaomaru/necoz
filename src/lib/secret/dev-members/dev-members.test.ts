@@ -146,14 +146,26 @@ describe('dev member visuals', () => {
     expect(resolveMemberVisual({ id: 'leob', mode: MEMBER_MODE.EGG, egg: 'egg-03' })?.src).toBe(
       '/assets/icons/secrets/lounge/cats/egg-03_gif.gif',
     );
+    const hatchingEgg = resolveMemberVisual({
+      id: 'leob',
+      mode: MEMBER_MODE.EGG,
+      egg: 'hatching-egg',
+    });
+    expect(hatchingEgg?.src).toBe('/assets/icons/secrets/lounge/cats/hatching-egg.gif');
+    expect(hatchingEgg?.pauseSrc).toBe('/assets/icons/secrets/lounge/cats/hatching-egg_pause.png');
+    expect(hatchingEgg?.iconSrc).toBe('/assets/icons/secrets/lounge/cats/hatching-egg_pause.png');
 
     const eggs = getDevMembers().filter((member) => member.mode === MEMBER_MODE.EGG);
     expect(eggs.every((member) => member.egg)).toBe(true);
-    expect(new Set(eggs.map((member) => member.egg)).size).toBe(4);
+    expect(new Set(eggs.map((member) => member.egg)).size).toBe(5);
     expect(
       eggs.every((member) =>
         resolveMemberVisual(member)?.src.includes(
-          member.egg === 'egg' ? 'egg_gif' : `${member.egg}_gif`,
+          member.egg === 'egg'
+            ? 'egg_gif'
+            : member.egg === 'hatching-egg'
+              ? 'hatching-egg.gif'
+              : `${member.egg}_gif`,
         ),
       ),
     ).toBe(true);
