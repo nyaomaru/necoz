@@ -264,8 +264,8 @@ describe('dev member visuals', () => {
     const visual = resolveMemberVisual({ id: 'johnnylemonny', mode: MEMBER_MODE.JOHN });
     expect(visual).toEqual({
       kind: 'animated',
-      src: '/assets/icons/secrets/lounge/cats/special/john.gif',
-      pauseSrc: '/assets/icons/secrets/lounge/cats/john_pause.png',
+      src: '/assets/icons/secrets/lounge/cats/special/john_xmas_gif.gif',
+      pauseSrc: '/assets/icons/secrets/lounge/cats/special/john_xmas_pause.png',
       offSrc: '/assets/icons/secrets/lounge/cats/special/off_john.png',
       iconSrc: '/assets/icons/secrets/lounge/cats/john_pause.png',
       width: 505,
@@ -356,7 +356,7 @@ describe('dev member visuals', () => {
 
     const john = lounge.find((member) => member.id === 'NCZ-000001');
     expect(john?.mode).toBe(MEMBER_MODE.JOHN);
-    expect(john?.visual.src).toBe('/assets/icons/secrets/lounge/cats/special/john.gif');
+    expect(john?.visual.src).toBe('/assets/icons/secrets/lounge/cats/special/john_xmas_gif.gif');
     expect(john?.placement.left).toBe('20.3%');
     expect(john?.placement.bottom).toBe(LOUNGE_BACK_ROW.bottom);
     expect(john?.placement.scale).toBeCloseTo(LOUNGE_BACK_ROW_SCALE * 0.55);

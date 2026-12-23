@@ -120,14 +120,15 @@ export const MEMBER_SPECIAL_CAT: Readonly<Record<string, SpecialCatName>> = {
   'NCZ-000021': 'csm',
 };
 
-const JOHN_PAUSE = '/assets/icons/secrets/lounge/cats/john_pause.png';
+const JOHN_PAUSE = '/assets/icons/secrets/lounge/cats/special/john_xmas_pause.png';
+const JOHN_ICON = '/assets/icons/secrets/lounge/cats/john_pause.png';
 
 const JOHN_VISUAL: MemberVisual = {
   kind: 'animated',
-  src: '/assets/icons/secrets/lounge/cats/special/john.gif',
+  src: '/assets/icons/secrets/lounge/cats/special/john_xmas_gif.gif',
   pauseSrc: JOHN_PAUSE,
   offSrc: OFF_JOHN,
-  iconSrc: JOHN_PAUSE,
+  iconSrc: JOHN_ICON,
   width: 505,
   height: 560,
 };
