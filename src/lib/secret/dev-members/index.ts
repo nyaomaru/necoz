@@ -116,7 +116,7 @@ export function getLoungeDevMembers(): readonly LoungeDevMember[] {
     .map((member) => member.id);
   const eggPlacements = placeLoungeEggs(eggIds);
   const eggPlacementById = new Map(eggIds.map((id, index) => [id, eggPlacements[index]!]));
-  const backRow = placeLoungeBackRow();
+  const backRow = placeLoungeBackRow(() => 0.5);
 
   const placed: LoungeDevMember[] = [];
 

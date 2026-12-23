@@ -176,11 +176,13 @@ describe('dev member visuals', () => {
     const again = resolveMemberVisual({ id: 'pjdeveloper896', mode: MEMBER_MODE.BEAN_CAT });
     expect(first).toEqual(again);
     expect(first?.kind).toBe('static');
-    expect(first?.src).toMatch(/\/assets\/icons\/secrets\/lounge\/cats\/bean-cat_0[1-4]\.png$/);
+    expect(first?.src).toMatch(
+      /\/assets\/icons\/secrets\/lounge\/cats\/hatching-cat_0[1-4](?:_xmas)?\.png$/,
+    );
 
     const indexes = new Set(
       ['pjdeveloper896', 'mestonecold', 'gtref', 'akhourianmolkumar', 'glnurltn'].map((id) =>
-        pickVariantIndex(id, 4),
+        pickVariantIndex(id, 8),
       ),
     );
     expect(indexes.size).toBeGreaterThan(1);
@@ -193,6 +195,13 @@ describe('dev member visuals', () => {
 
     const visuals = beanCats.map((member) => resolveMemberVisual(member)?.src);
     expect(visuals.every(Boolean)).toBe(true);
+  });
+
+  it('uses the Xmas hatching cat for the fifth bean-cat', () => {
+    const visual = resolveMemberVisual({ id: 'NCZ-000063', mode: MEMBER_MODE.BEAN_CAT });
+    expect(visual?.src).toBe('/assets/icons/secrets/lounge/cats/hatching-cat_05_xmas.png');
+    expect(visual?.width).toBe(275);
+    expect(visual?.height).toBe(130);
   });
 
   it('maps mini cat members to their assigned mini special cats', () => {
@@ -433,6 +442,15 @@ describe('dev member visuals', () => {
 
     for (let index = 0; index < 24; index += 1) {
       const rerolled = getLoungeDevMembers();
+      expect(
+        rerolled
+          .filter((member) => member.mode >= MEMBER_MODE.NAMED)
+          .map(({ id, placement }) => [id, placement.left, placement.bottom, placement.scale]),
+      ).toEqual(
+        lounge
+          .filter((member) => member.mode >= MEMBER_MODE.NAMED)
+          .map(({ id, placement }) => [id, placement.left, placement.bottom, placement.scale]),
+      );
       const rerolledBack = [
         {
           left: Number.parseFloat(

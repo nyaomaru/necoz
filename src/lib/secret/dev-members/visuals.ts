@@ -60,17 +60,21 @@ const OFF_BEE = '/assets/icons/secrets/lounge/cats/special/off_bee-lady-bug.png'
 const OFF_REPT = '/assets/icons/secrets/lounge/cats/special/off_rept-clip.png';
 
 const BEAN_CAT_VARIANTS = [
-  { src: '/assets/icons/secrets/lounge/cats/bean-cat_01.png', width: 245, height: 125 },
-  { src: '/assets/icons/secrets/lounge/cats/bean-cat_02.png', width: 235, height: 150 },
-  { src: '/assets/icons/secrets/lounge/cats/bean-cat_03.png', width: 285, height: 135 },
-  { src: '/assets/icons/secrets/lounge/cats/bean-cat_04.png', width: 230, height: 130 },
+  { src: '/assets/icons/secrets/lounge/cats/hatching-cat_01.png', width: 245, height: 125 },
+  { src: '/assets/icons/secrets/lounge/cats/hatching-cat_02.png', width: 235, height: 150 },
+  { src: '/assets/icons/secrets/lounge/cats/hatching-cat_03.png', width: 285, height: 135 },
+  { src: '/assets/icons/secrets/lounge/cats/hatching-cat_04.png', width: 230, height: 130 },
+  { src: '/assets/icons/secrets/lounge/cats/hatching-cat_01_xmas.png', width: 330, height: 165 },
+  { src: '/assets/icons/secrets/lounge/cats/hatching-cat_02_xmas.png', width: 255, height: 165 },
+  { src: '/assets/icons/secrets/lounge/cats/hatching-cat_03_xmas.png', width: 340, height: 155 },
+  { src: '/assets/icons/secrets/lounge/cats/hatching-cat_04_xmas.png', width: 285, height: 150 },
 ] as const;
 
 const EVANGELINE_ROME_BEAN_CAT = {
   id: 'NCZ-000063',
   visual: {
-    src: '/assets/icons/secrets/lounge/cats/bean-cat_05.png',
-    width: 195,
+    src: '/assets/icons/secrets/lounge/cats/hatching-cat_05_xmas.png',
+    width: 275,
     height: 130,
   },
 } as const;
