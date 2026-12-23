@@ -136,12 +136,12 @@ const JOHN_VISUAL: MemberVisual = {
 /** Star is a mapped named member; other unmapped named members stay data-only. */
 export const STAR_MEMBER_ID = 'NCZ-000002';
 
-const STAR_PAUSE = '/assets/icons/secrets/lounge/cats/special/star_pause.png';
+const STAR_PAUSE = '/assets/icons/secrets/lounge/cats/special/star-xmas_pause.png';
 const STAR_ICON = '/assets/icons/secrets/lounge/cats/star_pause.png';
 
 const STAR_VISUAL: MemberVisual = {
   kind: 'animated',
-  src: '/assets/icons/secrets/lounge/cats/special/star_gif.gif',
+  src: '/assets/icons/secrets/lounge/cats/special/star_xmas_gif.gif',
   pauseSrc: STAR_PAUSE,
   offSrc: OFF_STAR,
   iconSrc: STAR_ICON,

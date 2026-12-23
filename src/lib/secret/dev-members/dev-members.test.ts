@@ -277,8 +277,8 @@ describe('dev member visuals', () => {
     const visual = resolveMemberVisual({ id: STAR_MEMBER_ID, mode: MEMBER_MODE.NAMED });
     expect(visual).toEqual({
       kind: 'animated',
-      src: '/assets/icons/secrets/lounge/cats/special/star_gif.gif',
-      pauseSrc: '/assets/icons/secrets/lounge/cats/special/star_pause.png',
+      src: '/assets/icons/secrets/lounge/cats/special/star_xmas_gif.gif',
+      pauseSrc: '/assets/icons/secrets/lounge/cats/special/star-xmas_pause.png',
       offSrc: '/assets/icons/secrets/lounge/cats/special/off_star.png',
       iconSrc: '/assets/icons/secrets/lounge/cats/star_pause.png',
       width: 568,
@@ -367,7 +367,7 @@ describe('dev member visuals', () => {
 
     const star = lounge.find((member) => member.id === STAR_MEMBER_ID);
     expect(star?.mode).toBe(MEMBER_MODE.NAMED);
-    expect(star?.visual.src).toBe('/assets/icons/secrets/lounge/cats/special/star_gif.gif');
+    expect(star?.visual.src).toBe('/assets/icons/secrets/lounge/cats/special/star_xmas_gif.gif');
     expect(star?.placement.left).toBe('32%');
     expect(star?.placement.bottom).toBe(LOUNGE_BACK_ROW.bottom);
     expect(star?.placement.scale).toBe(LOUNGE_BACK_ROW_SCALE);
