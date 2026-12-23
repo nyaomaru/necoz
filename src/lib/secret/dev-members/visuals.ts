@@ -152,12 +152,12 @@ const STAR_VISUAL: MemberVisual = {
 /** Bee Ladybug is a mapped named member. */
 export const BEE_MEMBER_ID = 'NCZ-000003';
 
-const BEE_PAUSE = '/assets/icons/secrets/lounge/cats/special/bee-lady-bug_pause.png';
+const BEE_PAUSE = '/assets/icons/secrets/lounge/cats/special/Bee-Lady-Bug_xmas_pause.png';
 const BEE_ICON = '/assets/icons/secrets/lounge/cats/bee-lady-bug_pause.png';
 
 const BEE_VISUAL: MemberVisual = {
   kind: 'animated',
-  src: '/assets/icons/secrets/lounge/cats/special/bee-lady-bug_gif.gif',
+  src: '/assets/icons/secrets/lounge/cats/special/bee-lady-bug_xmas_gif.gif',
   pauseSrc: BEE_PAUSE,
   offSrc: OFF_BEE,
   iconSrc: BEE_ICON,

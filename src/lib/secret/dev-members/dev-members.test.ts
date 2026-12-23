@@ -290,8 +290,8 @@ describe('dev member visuals', () => {
     const visual = resolveMemberVisual({ id: BEE_MEMBER_ID, mode: MEMBER_MODE.NAMED });
     expect(visual).toEqual({
       kind: 'animated',
-      src: '/assets/icons/secrets/lounge/cats/special/bee-lady-bug_gif.gif',
-      pauseSrc: '/assets/icons/secrets/lounge/cats/special/bee-lady-bug_pause.png',
+      src: '/assets/icons/secrets/lounge/cats/special/bee-lady-bug_xmas_gif.gif',
+      pauseSrc: '/assets/icons/secrets/lounge/cats/special/Bee-Lady-Bug_xmas_pause.png',
       offSrc: '/assets/icons/secrets/lounge/cats/special/off_bee-lady-bug.png',
       iconSrc: '/assets/icons/secrets/lounge/cats/bee-lady-bug_pause.png',
       width: 475,
@@ -376,7 +376,9 @@ describe('dev member visuals', () => {
 
     const bee = lounge.find((member) => member.id === BEE_MEMBER_ID);
     expect(bee?.mode).toBe(MEMBER_MODE.NAMED);
-    expect(bee?.visual.src).toBe('/assets/icons/secrets/lounge/cats/special/bee-lady-bug_gif.gif');
+    expect(bee?.visual.src).toBe(
+      '/assets/icons/secrets/lounge/cats/special/bee-lady-bug_xmas_gif.gif',
+    );
     expect(bee?.placement.left).toBe('47%');
     expect(bee?.placement.bottom).toBe(LOUNGE_BACK_ROW.bottom);
     expect(bee?.placement.scale).toBeCloseTo(LOUNGE_BACK_ROW_SCALE * 0.9);
