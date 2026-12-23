@@ -303,8 +303,8 @@ describe('dev member visuals', () => {
     const visual = resolveMemberVisual({ id: REPT_MEMBER_ID, mode: MEMBER_MODE.NAMED });
     expect(visual).toEqual({
       kind: 'animated',
-      src: '/assets/icons/secrets/lounge/cats/special/rept-clip_gif.gif',
-      pauseSrc: '/assets/icons/secrets/lounge/cats/special/rept-clip_pause.png',
+      src: '/assets/icons/secrets/lounge/cats/special/rept_clip_xmas_gif.gif',
+      pauseSrc: '/assets/icons/secrets/lounge/cats/special/rspt_cliphat_xmas_pause.png',
       offSrc: '/assets/icons/secrets/lounge/cats/special/off_rept-clip.png',
       iconSrc: '/assets/icons/secrets/lounge/cats/special/rept-clip_pause.png',
       width: 520,
@@ -389,12 +389,14 @@ describe('dev member visuals', () => {
 
     const rept = lounge.find((member) => member.id === REPT_MEMBER_ID);
     expect(rept?.mode).toBe(MEMBER_MODE.NAMED);
-    expect(rept?.visual.src).toBe('/assets/icons/secrets/lounge/cats/special/rept-clip_gif.gif');
+    expect(rept?.visual.src).toBe(
+      '/assets/icons/secrets/lounge/cats/special/rept_clip_xmas_gif.gif',
+    );
     expect(rept?.placement.left).toBe('55.8%');
     expect(rept?.placement.bottom).toBe(LOUNGE_BACK_ROW.bottom);
-    expect(rept?.placement.scale).toBeCloseTo(LOUNGE_BACK_ROW_SCALE * 0.9);
+    expect(rept?.placement.scale).toBeCloseTo(LOUNGE_BACK_ROW_SCALE * 0.9 * 1.2);
     expect(loungeMemberScale(rept!.mode, rept!.placement.scale ?? 1)).toBeCloseTo(
-      LOUNGE_BACK_ROW_SCALE * 0.9,
+      LOUNGE_BACK_ROW_SCALE * 0.9 * 1.2,
     );
     expect(rept?.placement.zIndex).toBe(john?.placement.zIndex);
 
@@ -409,7 +411,7 @@ describe('dev member visuals', () => {
       },
       {
         left: Number.parseFloat(rept!.placement.left),
-        width: LOUNGE_BACK_PHONE_WIDTH.rept * LOUNGE_BACK_ROW_SCALE * 0.9,
+        width: LOUNGE_BACK_PHONE_WIDTH.rept * LOUNGE_BACK_ROW_SCALE * 0.9 * 1.2,
       },
     ];
     const starBaseWidth = LOUNGE_BACK_PHONE_WIDTH.star * LOUNGE_BACK_ROW_SCALE;
@@ -448,7 +450,7 @@ describe('dev member visuals', () => {
           left: Number.parseFloat(
             rerolled.find((member) => member.id === REPT_MEMBER_ID)!.placement.left,
           ),
-          width: LOUNGE_BACK_PHONE_WIDTH.rept * LOUNGE_BACK_ROW_SCALE * 0.9,
+          width: LOUNGE_BACK_PHONE_WIDTH.rept * LOUNGE_BACK_ROW_SCALE * 0.9 * 1.2,
         },
       ];
       for (const member of rerolledBack) {

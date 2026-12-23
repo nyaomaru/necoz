@@ -168,12 +168,12 @@ const BEE_VISUAL: MemberVisual = {
 /** ReptClip is a mapped named member. */
 export const REPT_MEMBER_ID = 'NCZ-000004';
 
-const REPT_PAUSE = '/assets/icons/secrets/lounge/cats/special/rept-clip_pause.png';
-const REPT_ICON = REPT_PAUSE;
+const REPT_PAUSE = '/assets/icons/secrets/lounge/cats/special/rspt_cliphat_xmas_pause.png';
+const REPT_ICON = '/assets/icons/secrets/lounge/cats/special/rept-clip_pause.png';
 
 const REPT_VISUAL: MemberVisual = {
   kind: 'animated',
-  src: '/assets/icons/secrets/lounge/cats/special/rept-clip_gif.gif',
+  src: '/assets/icons/secrets/lounge/cats/special/rept_clip_xmas_gif.gif',
   pauseSrc: REPT_PAUSE,
   offSrc: OFF_REPT,
   iconSrc: REPT_ICON,

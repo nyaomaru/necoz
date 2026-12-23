@@ -134,7 +134,11 @@ export function getLoungeDevMembers(): readonly LoungeDevMember[] {
             : member.id === BEE_MEMBER_ID
               ? { ...backRow.bee, left: '47%', scale: (backRow.bee.scale ?? 1) * 0.9 }
               : member.id === REPT_MEMBER_ID
-                ? { ...backRow.rept, left: '55.8%', scale: (backRow.rept.scale ?? 1) * 0.9 }
+                ? {
+                    ...backRow.rept,
+                    left: '55.8%',
+                    scale: (backRow.rept.scale ?? 1) * 0.9 * 1.2,
+                  }
                 : member.mode === MEMBER_MODE.MINI_CAT || member.mode === MEMBER_MODE.SPECIAL_CAT
                   ? placeLoungeSpecial(visual.width * loungeMemberScale(member.mode))
                   : placeLoungeMember();
