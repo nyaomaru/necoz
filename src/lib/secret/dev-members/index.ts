@@ -128,13 +128,13 @@ export function getLoungeDevMembers(): readonly LoungeDevMember[] {
       member.mode === MEMBER_MODE.EGG
         ? (eggPlacementById.get(member.id) ?? { left: '50%', bottom: 8 })
         : member.mode === MEMBER_MODE.JOHN
-          ? backRow.john
+          ? { ...backRow.john, left: '20.3%', scale: (backRow.john.scale ?? 1) * 0.55 }
           : member.id === STAR_MEMBER_ID
-            ? backRow.star
+            ? { ...backRow.star, left: '32%', zIndex: 4601 }
             : member.id === BEE_MEMBER_ID
-              ? backRow.bee
+              ? { ...backRow.bee, left: '47%', scale: (backRow.bee.scale ?? 1) * 0.9 }
               : member.id === REPT_MEMBER_ID
-                ? backRow.rept
+                ? { ...backRow.rept, left: '55.8%', scale: (backRow.rept.scale ?? 1) * 0.9 }
                 : member.mode === MEMBER_MODE.MINI_CAT || member.mode === MEMBER_MODE.SPECIAL_CAT
                   ? placeLoungeSpecial(visual.width * loungeMemberScale(member.mode))
                   : placeLoungeMember();
