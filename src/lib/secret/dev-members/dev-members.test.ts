@@ -199,9 +199,8 @@ describe('dev member visuals', () => {
     ] as const;
 
     for (const [id, egg, src] of cases) {
-      expect(resolveMemberVisual({ id, mode: MEMBER_MODE.EGG, egg })?.src).toBe(
-        `/assets/icons/secrets/lounge/cats/${src}`,
-      );
+      const visual = resolveMemberVisual({ id, mode: MEMBER_MODE.EGG, egg });
+      expect(visual?.src).toBe(`/assets/icons/secrets/lounge/cats/${src}`);
     }
   });
 
@@ -272,12 +271,12 @@ describe('dev member visuals', () => {
     expect(MINI_CAT_VARIANTS.map((variant) => variant.src)).toContain(visual?.src);
   });
 
-  it('maps special cat members to their assigned native sprites', () => {
+  it('maps special cat members to their assigned Xmas sprites', () => {
     const visual = resolveMemberVisual({ id: 'NCZ-000005', mode: MEMBER_MODE.SPECIAL_CAT });
     expect(visual?.kind).toBe('static');
-    expect(visual?.src).toBe('/assets/icons/secrets/lounge/cats/special/earl-gray_cat.png');
+    expect(visual?.src).toBe('/assets/icons/secrets/lounge/cats/special/earl-gray_cat_xmas.png');
     expect(visual?.leftSrc).toBe(
-      '/assets/icons/secrets/lounge/cats/special/earl-gray_cat_left.png',
+      '/assets/icons/secrets/lounge/cats/special/earl-gray_cat_left_xmas.png',
     );
     expect(visual?.offLeftSrc).toBe('/assets/icons/secrets/lounge/cats/special/off_cat_left.png');
     expect(visual?.width).toBe(585);
@@ -285,10 +284,10 @@ describe('dev member visuals', () => {
     expect(loungeMemberScale(MEMBER_MODE.SPECIAL_CAT)).toBe(1);
 
     expect(resolveMemberVisual({ id: 'NCZ-000007', mode: MEMBER_MODE.SPECIAL_CAT })?.src).toBe(
-      '/assets/icons/secrets/lounge/cats/special/passion_cat.png',
+      '/assets/icons/secrets/lounge/cats/special/passion_cat_xmas.png',
     );
     expect(resolveMemberVisual({ id: 'NCZ-000008', mode: MEMBER_MODE.SPECIAL_CAT })?.src).toBe(
-      '/assets/icons/secrets/lounge/cats/special/quantum_cat.png',
+      '/assets/icons/secrets/lounge/cats/special/quantum_cat_xmas.png',
     );
 
     const specialCats = getDevMembers().filter((member) => member.mode === MEMBER_MODE.SPECIAL_CAT);
@@ -297,7 +296,7 @@ describe('dev member visuals', () => {
       specialCats.every(
         (member) =>
           resolveMemberVisual(member)?.src ===
-          `/assets/icons/secrets/lounge/cats/special/${MEMBER_SPECIAL_CAT[member.id]}_cat.png`,
+          `/assets/icons/secrets/lounge/cats/special/${MEMBER_SPECIAL_CAT[member.id]}_cat_xmas.png`,
       ),
     ).toBe(true);
     expect(SPECIAL_CAT_VARIANTS.map((variant) => variant.src)).toContain(visual?.src);
@@ -388,7 +387,7 @@ describe('dev member visuals', () => {
     const earlGrey = lounge.find((member) => member.id === 'NCZ-000005');
     expect(earlGrey?.mode).toBe(MEMBER_MODE.SPECIAL_CAT);
     expect(earlGrey?.visual.src).toBe(
-      '/assets/icons/secrets/lounge/cats/special/earl-gray_cat.png',
+      '/assets/icons/secrets/lounge/cats/special/earl-gray_cat_xmas.png',
     );
     expect(loungeMemberScale(earlGrey!.mode, earlGrey!.placement.scale ?? 1)).toBe(1);
 
@@ -412,7 +411,7 @@ describe('dev member visuals', () => {
     expect(star?.mode).toBe(MEMBER_MODE.NAMED);
     expect(star?.visual.src).toBe('/assets/icons/secrets/lounge/cats/special/star_xmas_gif.gif');
     expect(star?.placement.left).toBe('32%');
-    expect(star?.placement.bottom).toBe(LOUNGE_BACK_ROW.bottom);
+    expect(star?.placement.bottom).toBe(LOUNGE_BACK_ROW.bottom - 0.6);
     expect(star?.placement.scale).toBe(LOUNGE_BACK_ROW_SCALE);
     expect(loungeMemberScale(star!.mode, star!.placement.scale ?? 1)).toBe(LOUNGE_BACK_ROW_SCALE);
     expect(star?.placement.zIndex).toBe(4601);

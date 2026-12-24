@@ -86,17 +86,23 @@ const EVANGELINE_ROME_BEAN_CAT = {
 
 const SPECIAL_CAT_NAMES = ['earl-gray', 'fire', 'ninja', 'passion', 'quantum', 'whale'] as const;
 type SpecialCatName = (typeof SPECIAL_CAT_NAMES)[number] | 'csm' | 'gulnur';
+const XMAS_SPECIAL_CAT_NAMES = ['earl-gray', 'passion', 'quantum', 'whale'] as const;
 
 const MINI_CAT_SIZE = { width: 625, height: 415 } as const;
 const SPECIAL_CAT_SIZE = { width: 585, height: 440 } as const;
 
 function specialCatVisual(name: SpecialCatName, size: 'mini' | 'cat'): MemberVisual {
   const dimensions = size === 'mini' ? MINI_CAT_SIZE : SPECIAL_CAT_SIZE;
-  const src = `/assets/icons/secrets/lounge/cats/special/${name}_${size}.png`;
+  const isXmasSpecialCat =
+    size === 'cat' && XMAS_SPECIAL_CAT_NAMES.some((xmasName) => xmasName === name);
+  const spriteName = `${name}_${size}${isXmasSpecialCat ? '_xmas' : ''}`;
+  const src = `/assets/icons/secrets/lounge/cats/special/${spriteName}.png`;
   return {
     kind: 'static',
     src,
-    leftSrc: `/assets/icons/secrets/lounge/cats/special/${name}_${size}_left.png`,
+    leftSrc: isXmasSpecialCat
+      ? `/assets/icons/secrets/lounge/cats/special/${name}_cat_left_xmas.png`
+      : `/assets/icons/secrets/lounge/cats/special/${name}_${size}_left.png`,
     offSrc: size === 'mini' ? OFF_MINI_CAT : OFF_CAT,
     offLeftSrc: size === 'mini' ? OFF_MINI_CAT_LEFT : OFF_CAT_LEFT,
     iconSrc: src,
@@ -111,8 +117,8 @@ export const MINI_CAT_VARIANTS = SPECIAL_CAT_NAMES.map((name) => ({
   height: MINI_CAT_SIZE.height,
 }));
 
-export const SPECIAL_CAT_VARIANTS = SPECIAL_CAT_NAMES.map((name) => ({
-  src: `/assets/icons/secrets/lounge/cats/special/${name}_cat.png`,
+export const SPECIAL_CAT_VARIANTS = XMAS_SPECIAL_CAT_NAMES.map((name) => ({
+  src: `/assets/icons/secrets/lounge/cats/special/${name}_cat_xmas.png`,
   width: SPECIAL_CAT_SIZE.width,
   height: SPECIAL_CAT_SIZE.height,
 }));
