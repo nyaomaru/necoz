@@ -6,6 +6,11 @@ import {
 } from '~/lib/secret/dev-members/types';
 
 const EGG_PAUSE = '/assets/icons/secrets/lounge/cats/egg_pause.png';
+const EGG_XMAS_GIFS: Partial<Record<EggVariant, string>> = {
+  'egg-01': '/assets/icons/secrets/lounge/cats/egg_01_xmas_gif.gif',
+  'egg-02': '/assets/icons/secrets/lounge/cats/egg_02_xmas_gif.gif',
+  'egg-03': '/assets/icons/secrets/lounge/cats/egg_03_xmas_gif.gif',
+};
 
 const EGG_VISUALS: Record<EggVariant, MemberVisual> = {
   egg: {
@@ -42,9 +47,9 @@ const EGG_VISUALS: Record<EggVariant, MemberVisual> = {
   },
   'hatching-egg': {
     kind: 'animated',
-    src: '/assets/icons/secrets/lounge/cats/hatching-egg.gif',
-    pauseSrc: '/assets/icons/secrets/lounge/cats/hatching-egg_pause.png',
-    iconSrc: '/assets/icons/secrets/lounge/cats/hatching-egg_pause.png',
+    src: '/assets/icons/secrets/lounge/cats/hatching-egg_xmas_gif.gif',
+    pauseSrc: '/assets/icons/secrets/lounge/cats/hatching-egg_xmas_pause.png',
+    iconSrc: '/assets/icons/secrets/lounge/cats/hatching-egg_xmas_pause.png',
     width: 280,
     height: 255,
   },
@@ -235,7 +240,9 @@ export function resolveMemberVisual(
   switch (member.mode) {
     case MEMBER_MODE.EGG: {
       const variant = member.egg ?? 'egg';
-      return EGG_VISUALS[variant] ?? EGG_VISUALS.egg;
+      const visual = EGG_VISUALS[variant] ?? EGG_VISUALS.egg;
+      const xmasSrc = EGG_XMAS_GIFS[variant];
+      return xmasSrc && pickVariantIndex(member.id, 2) === 1 ? { ...visual, src: xmasSrc } : visual;
     }
     case MEMBER_MODE.BEAN_CAT: {
       if (member.id === EVANGELINE_ROME_BEAN_CAT.id) {

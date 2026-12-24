@@ -128,7 +128,7 @@ export function getLoungeDevMembers(): readonly LoungeDevMember[] {
       member.mode === MEMBER_MODE.EGG
         ? (eggPlacementById.get(member.id) ?? { left: '50%', bottom: 8 })
         : member.mode === MEMBER_MODE.JOHN
-          ? { ...backRow.john, left: '20.3%', scale: (backRow.john.scale ?? 1) * 0.55 }
+          ? { ...backRow.john, left: '14.5%' }
           : member.id === STAR_MEMBER_ID
             ? { ...backRow.star, left: '32%', zIndex: 4601 }
             : member.id === BEE_MEMBER_ID

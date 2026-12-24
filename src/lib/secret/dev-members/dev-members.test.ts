@@ -138,37 +138,71 @@ describe('dev member visuals', () => {
       '/assets/icons/secrets/lounge/cats/egg_gif.gif',
     );
     expect(resolveMemberVisual({ id: 'leob', mode: MEMBER_MODE.EGG, egg: 'egg-01' })?.src).toBe(
-      '/assets/icons/secrets/lounge/cats/egg-01_gif.gif',
+      pickVariantIndex('leob', 2) === 1
+        ? '/assets/icons/secrets/lounge/cats/egg_01_xmas_gif.gif'
+        : '/assets/icons/secrets/lounge/cats/egg-01_gif.gif',
     );
     expect(resolveMemberVisual({ id: 'leob', mode: MEMBER_MODE.EGG, egg: 'egg-02' })?.src).toBe(
-      '/assets/icons/secrets/lounge/cats/egg-02_gif.gif',
+      pickVariantIndex('leob', 2) === 1
+        ? '/assets/icons/secrets/lounge/cats/egg_02_xmas_gif.gif'
+        : '/assets/icons/secrets/lounge/cats/egg-02_gif.gif',
     );
     expect(resolveMemberVisual({ id: 'leob', mode: MEMBER_MODE.EGG, egg: 'egg-03' })?.src).toBe(
-      '/assets/icons/secrets/lounge/cats/egg-03_gif.gif',
+      pickVariantIndex('leob', 2) === 1
+        ? '/assets/icons/secrets/lounge/cats/egg_03_xmas_gif.gif'
+        : '/assets/icons/secrets/lounge/cats/egg-03_gif.gif',
     );
     const hatchingEgg = resolveMemberVisual({
       id: 'leob',
       mode: MEMBER_MODE.EGG,
       egg: 'hatching-egg',
     });
-    expect(hatchingEgg?.src).toBe('/assets/icons/secrets/lounge/cats/hatching-egg.gif');
-    expect(hatchingEgg?.pauseSrc).toBe('/assets/icons/secrets/lounge/cats/hatching-egg_pause.png');
-    expect(hatchingEgg?.iconSrc).toBe('/assets/icons/secrets/lounge/cats/hatching-egg_pause.png');
+    expect(hatchingEgg?.src).toBe('/assets/icons/secrets/lounge/cats/hatching-egg_xmas_gif.gif');
+    expect(hatchingEgg?.pauseSrc).toBe(
+      '/assets/icons/secrets/lounge/cats/hatching-egg_xmas_pause.png',
+    );
+    expect(hatchingEgg?.iconSrc).toBe(
+      '/assets/icons/secrets/lounge/cats/hatching-egg_xmas_pause.png',
+    );
 
     const eggs = getDevMembers().filter((member) => member.mode === MEMBER_MODE.EGG);
     expect(eggs.every((member) => member.egg)).toBe(true);
     expect(new Set(eggs.map((member) => member.egg)).size).toBe(5);
     expect(
       eggs.every((member) =>
-        resolveMemberVisual(member)?.src.includes(
+        [
           member.egg === 'egg'
-            ? 'egg_gif'
+            ? 'egg_gif.gif'
             : member.egg === 'hatching-egg'
-              ? 'hatching-egg.gif'
-              : `${member.egg}_gif`,
-        ),
+              ? 'hatching-egg_xmas_gif.gif'
+              : `${member.egg}_gif.gif`,
+          ...(member.egg === 'egg-01'
+            ? ['egg_01_xmas_gif.gif']
+            : member.egg === 'egg-02'
+              ? ['egg_02_xmas_gif.gif']
+              : member.egg === 'egg-03'
+                ? ['egg_03_xmas_gif.gif']
+                : []),
+        ].some((src) => resolveMemberVisual(member)?.src.endsWith(src)),
       ),
     ).toBe(true);
+  });
+
+  it('mixes regular and Xmas egg GIFs for variants 01 through 03 by member id', () => {
+    const cases = [
+      ['NCZ-000035', 'egg-01', 'egg_01_xmas_gif.gif'],
+      ['NCZ-000038', 'egg-01', 'egg-01_gif.gif'],
+      ['NCZ-000039', 'egg-02', 'egg_02_xmas_gif.gif'],
+      ['NCZ-000029', 'egg-02', 'egg-02_gif.gif'],
+      ['NCZ-000028', 'egg-03', 'egg_03_xmas_gif.gif'],
+      ['NCZ-000058', 'egg-03', 'egg-03_gif.gif'],
+    ] as const;
+
+    for (const [id, egg, src] of cases) {
+      expect(resolveMemberVisual({ id, mode: MEMBER_MODE.EGG, egg })?.src).toBe(
+        `/assets/icons/secrets/lounge/cats/${src}`,
+      );
+    }
   });
 
   it('assigns bean-cat variants deterministically', () => {
@@ -366,11 +400,11 @@ describe('dev member visuals', () => {
     const john = lounge.find((member) => member.id === 'NCZ-000001');
     expect(john?.mode).toBe(MEMBER_MODE.JOHN);
     expect(john?.visual.src).toBe('/assets/icons/secrets/lounge/cats/special/john_xmas_gif.gif');
-    expect(john?.placement.left).toBe('20.3%');
+    expect(john?.placement.left).toBe('14.5%');
     expect(john?.placement.bottom).toBe(LOUNGE_BACK_ROW.bottom);
-    expect(john?.placement.scale).toBeCloseTo(LOUNGE_BACK_ROW_SCALE * 0.55);
+    expect(john?.placement.scale).toBe(LOUNGE_BACK_ROW_SCALE);
     expect(loungeMemberScale(john!.mode, john!.placement.scale ?? 1)).toBeCloseTo(
-      LOUNGE_BACK_ROW_SCALE * 0.55 * 1.1,
+      LOUNGE_BACK_ROW_SCALE * 1.1,
     );
     expect(john?.placement.zIndex).toBeGreaterThan(0);
 
@@ -412,7 +446,7 @@ describe('dev member visuals', () => {
     const backRow = [
       {
         left: Number.parseFloat(john!.placement.left),
-        width: LOUNGE_BACK_PHONE_WIDTH.john * LOUNGE_BACK_ROW_SCALE * 0.55 * 1.1,
+        width: LOUNGE_BACK_PHONE_WIDTH.john * LOUNGE_BACK_ROW_SCALE,
       },
       {
         left: Number.parseFloat(bee!.placement.left),
@@ -456,7 +490,7 @@ describe('dev member visuals', () => {
           left: Number.parseFloat(
             rerolled.find((member) => member.mode === MEMBER_MODE.JOHN)!.placement.left,
           ),
-          width: LOUNGE_BACK_PHONE_WIDTH.john * LOUNGE_BACK_ROW_SCALE * 0.55 * 1.1,
+          width: LOUNGE_BACK_PHONE_WIDTH.john * LOUNGE_BACK_ROW_SCALE,
         },
         {
           left: Number.parseFloat(
