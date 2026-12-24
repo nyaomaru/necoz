@@ -254,7 +254,13 @@ export function resolveMemberVisual(
       const variant = member.egg ?? 'egg';
       const visual = EGG_VISUALS[variant] ?? EGG_VISUALS.egg;
       const xmasSrc = EGG_XMAS_GIFS[variant];
-      return xmasSrc && pickVariantIndex(member.id, 2) === 1 ? { ...visual, src: xmasSrc } : visual;
+      return xmasSrc && pickVariantIndex(member.id, 2) === 1
+        ? {
+            ...visual,
+            src: xmasSrc,
+            pauseSrc: '/assets/icons/secrets/lounge/cats/egg_xmas_pause.png',
+          }
+        : visual;
     }
     case MEMBER_MODE.BEAN_CAT: {
       if (member.id === EVANGELINE_ROME_BEAN_CAT.id) {

@@ -201,6 +201,11 @@ describe('dev member visuals', () => {
     for (const [id, egg, src] of cases) {
       const visual = resolveMemberVisual({ id, mode: MEMBER_MODE.EGG, egg });
       expect(visual?.src).toBe(`/assets/icons/secrets/lounge/cats/${src}`);
+      expect(visual?.pauseSrc).toBe(
+        src.includes('xmas')
+          ? '/assets/icons/secrets/lounge/cats/egg_xmas_pause.png'
+          : '/assets/icons/secrets/lounge/cats/egg_pause.png',
+      );
     }
   });
 
