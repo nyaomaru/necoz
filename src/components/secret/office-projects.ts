@@ -61,8 +61,8 @@ export const officeProjects: OfficeProject[] = [
     sceneOverlay: {
       src: '/assets/icons/secrets/office/nyaomaru-xmas.gif',
       hoverSrc: '/assets/icons/secrets/office/nyaomaru_xmas_01.png',
-      width: 166,
-      height: 161,
+      width: 830,
+      height: 805,
       left: '50%',
       bottom: '58%',
     },
