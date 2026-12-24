@@ -138,37 +138,75 @@ describe('dev member visuals', () => {
       '/assets/icons/secrets/lounge/cats/egg_gif.gif',
     );
     expect(resolveMemberVisual({ id: 'leob', mode: MEMBER_MODE.EGG, egg: 'egg-01' })?.src).toBe(
-      '/assets/icons/secrets/lounge/cats/egg-01_gif.gif',
+      pickVariantIndex('leob', 2) === 1
+        ? '/assets/icons/secrets/lounge/cats/egg_01_xmas_gif.gif'
+        : '/assets/icons/secrets/lounge/cats/egg-01_gif.gif',
     );
     expect(resolveMemberVisual({ id: 'leob', mode: MEMBER_MODE.EGG, egg: 'egg-02' })?.src).toBe(
-      '/assets/icons/secrets/lounge/cats/egg-02_gif.gif',
+      pickVariantIndex('leob', 2) === 1
+        ? '/assets/icons/secrets/lounge/cats/egg_02_xmas_gif.gif'
+        : '/assets/icons/secrets/lounge/cats/egg-02_gif.gif',
     );
     expect(resolveMemberVisual({ id: 'leob', mode: MEMBER_MODE.EGG, egg: 'egg-03' })?.src).toBe(
-      '/assets/icons/secrets/lounge/cats/egg-03_gif.gif',
+      pickVariantIndex('leob', 2) === 1
+        ? '/assets/icons/secrets/lounge/cats/egg_03_xmas_gif.gif'
+        : '/assets/icons/secrets/lounge/cats/egg-03_gif.gif',
     );
     const hatchingEgg = resolveMemberVisual({
       id: 'leob',
       mode: MEMBER_MODE.EGG,
       egg: 'hatching-egg',
     });
-    expect(hatchingEgg?.src).toBe('/assets/icons/secrets/lounge/cats/hatching-egg.gif');
-    expect(hatchingEgg?.pauseSrc).toBe('/assets/icons/secrets/lounge/cats/hatching-egg_pause.png');
-    expect(hatchingEgg?.iconSrc).toBe('/assets/icons/secrets/lounge/cats/hatching-egg_pause.png');
+    expect(hatchingEgg?.src).toBe('/assets/icons/secrets/lounge/cats/hatching-egg_xmas_gif.gif');
+    expect(hatchingEgg?.pauseSrc).toBe(
+      '/assets/icons/secrets/lounge/cats/hatching-egg_xmas_pause.png',
+    );
+    expect(hatchingEgg?.iconSrc).toBe(
+      '/assets/icons/secrets/lounge/cats/hatching-egg_xmas_pause.png',
+    );
 
     const eggs = getDevMembers().filter((member) => member.mode === MEMBER_MODE.EGG);
     expect(eggs.every((member) => member.egg)).toBe(true);
     expect(new Set(eggs.map((member) => member.egg)).size).toBe(5);
     expect(
       eggs.every((member) =>
-        resolveMemberVisual(member)?.src.includes(
+        [
           member.egg === 'egg'
-            ? 'egg_gif'
+            ? 'egg_gif.gif'
             : member.egg === 'hatching-egg'
-              ? 'hatching-egg.gif'
-              : `${member.egg}_gif`,
-        ),
+              ? 'hatching-egg_xmas_gif.gif'
+              : `${member.egg}_gif.gif`,
+          ...(member.egg === 'egg-01'
+            ? ['egg_01_xmas_gif.gif']
+            : member.egg === 'egg-02'
+              ? ['egg_02_xmas_gif.gif']
+              : member.egg === 'egg-03'
+                ? ['egg_03_xmas_gif.gif']
+                : []),
+        ].some((src) => resolveMemberVisual(member)?.src.endsWith(src)),
       ),
     ).toBe(true);
+  });
+
+  it('mixes regular and Xmas egg GIFs for variants 01 through 03 by member id', () => {
+    const cases = [
+      ['NCZ-000035', 'egg-01', 'egg_01_xmas_gif.gif'],
+      ['NCZ-000038', 'egg-01', 'egg-01_gif.gif'],
+      ['NCZ-000039', 'egg-02', 'egg_02_xmas_gif.gif'],
+      ['NCZ-000029', 'egg-02', 'egg-02_gif.gif'],
+      ['NCZ-000028', 'egg-03', 'egg_03_xmas_gif.gif'],
+      ['NCZ-000058', 'egg-03', 'egg-03_gif.gif'],
+    ] as const;
+
+    for (const [id, egg, src] of cases) {
+      const visual = resolveMemberVisual({ id, mode: MEMBER_MODE.EGG, egg });
+      expect(visual?.src).toBe(`/assets/icons/secrets/lounge/cats/${src}`);
+      expect(visual?.pauseSrc).toBe(
+        src.includes('xmas')
+          ? '/assets/icons/secrets/lounge/cats/egg_xmas_pause.png'
+          : '/assets/icons/secrets/lounge/cats/egg_pause.png',
+      );
+    }
   });
 
   it('assigns bean-cat variants deterministically', () => {
@@ -176,11 +214,13 @@ describe('dev member visuals', () => {
     const again = resolveMemberVisual({ id: 'pjdeveloper896', mode: MEMBER_MODE.BEAN_CAT });
     expect(first).toEqual(again);
     expect(first?.kind).toBe('static');
-    expect(first?.src).toMatch(/\/assets\/icons\/secrets\/lounge\/cats\/bean-cat_0[1-4]\.png$/);
+    expect(first?.src).toMatch(
+      /\/assets\/icons\/secrets\/lounge\/cats\/hatching-cat_0[1-4](?:_xmas)?\.png$/,
+    );
 
     const indexes = new Set(
       ['pjdeveloper896', 'mestonecold', 'gtref', 'akhourianmolkumar', 'glnurltn'].map((id) =>
-        pickVariantIndex(id, 4),
+        pickVariantIndex(id, 8),
       ),
     );
     expect(indexes.size).toBeGreaterThan(1);
@@ -195,13 +235,22 @@ describe('dev member visuals', () => {
     expect(visuals.every(Boolean)).toBe(true);
   });
 
+  it('uses the Xmas hatching cat for the fifth bean-cat', () => {
+    const visual = resolveMemberVisual({ id: 'NCZ-000063', mode: MEMBER_MODE.BEAN_CAT });
+    expect(visual?.src).toBe('/assets/icons/secrets/lounge/cats/hatching-cat_05_xmas.png');
+    expect(visual?.width).toBe(275);
+    expect(visual?.height).toBe(130);
+  });
+
   it('maps mini cat members to their assigned mini special cats', () => {
     const visual = resolveMemberVisual({ id: 'NCZ-000011', mode: MEMBER_MODE.MINI_CAT });
     const again = resolveMemberVisual({ id: 'NCZ-000011', mode: MEMBER_MODE.MINI_CAT });
     expect(visual).toEqual(again);
     expect(visual?.kind).toBe('static');
-    expect(visual?.src).toBe('/assets/icons/secrets/lounge/cats/special/ninja_mini.png');
-    expect(visual?.leftSrc).toBe('/assets/icons/secrets/lounge/cats/special/ninja_mini_left.png');
+    expect(visual?.src).toBe('/assets/icons/secrets/lounge/cats/special/ninja_mini_xmas.png');
+    expect(visual?.leftSrc).toBe(
+      '/assets/icons/secrets/lounge/cats/special/ninja_mini_left_xmas.png',
+    );
     expect(visual?.offLeftSrc).toBe(
       '/assets/icons/secrets/lounge/cats/special/off_mini-cat_left.png',
     );
@@ -211,7 +260,7 @@ describe('dev member visuals', () => {
     expect(MINI_MEMBER_SCALE).toBe(0.7);
 
     expect(resolveMemberVisual({ id: 'NCZ-000009', mode: MEMBER_MODE.MINI_CAT })?.src).toBe(
-      '/assets/icons/secrets/lounge/cats/special/fire_mini.png',
+      '/assets/icons/secrets/lounge/cats/special/fire_mini_xmas.png',
     );
     expect(resolveMemberVisual({ id: 'NCZ-000010', mode: MEMBER_MODE.MINI_CAT })?.src).toBe(
       '/assets/icons/secrets/lounge/cats/special/whale_mini.png',
@@ -223,18 +272,18 @@ describe('dev member visuals', () => {
       miniCats.every(
         (member) =>
           resolveMemberVisual(member)?.src ===
-          `/assets/icons/secrets/lounge/cats/special/${MEMBER_SPECIAL_CAT[member.id]}_mini.png`,
+          `/assets/icons/secrets/lounge/cats/special/${MEMBER_SPECIAL_CAT[member.id]}_mini_xmas.png`,
       ),
     ).toBe(true);
     expect(MINI_CAT_VARIANTS.map((variant) => variant.src)).toContain(visual?.src);
   });
 
-  it('maps special cat members to their assigned native sprites', () => {
+  it('maps special cat members to their assigned Xmas sprites', () => {
     const visual = resolveMemberVisual({ id: 'NCZ-000005', mode: MEMBER_MODE.SPECIAL_CAT });
     expect(visual?.kind).toBe('static');
-    expect(visual?.src).toBe('/assets/icons/secrets/lounge/cats/special/earl-gray_cat.png');
+    expect(visual?.src).toBe('/assets/icons/secrets/lounge/cats/special/earl-gray_cat_xmas.png');
     expect(visual?.leftSrc).toBe(
-      '/assets/icons/secrets/lounge/cats/special/earl-gray_cat_left.png',
+      '/assets/icons/secrets/lounge/cats/special/earl-gray_cat_left_xmas.png',
     );
     expect(visual?.offLeftSrc).toBe('/assets/icons/secrets/lounge/cats/special/off_cat_left.png');
     expect(visual?.width).toBe(585);
@@ -242,10 +291,10 @@ describe('dev member visuals', () => {
     expect(loungeMemberScale(MEMBER_MODE.SPECIAL_CAT)).toBe(1);
 
     expect(resolveMemberVisual({ id: 'NCZ-000007', mode: MEMBER_MODE.SPECIAL_CAT })?.src).toBe(
-      '/assets/icons/secrets/lounge/cats/special/passion_cat.png',
+      '/assets/icons/secrets/lounge/cats/special/passion_cat_xmas.png',
     );
     expect(resolveMemberVisual({ id: 'NCZ-000008', mode: MEMBER_MODE.SPECIAL_CAT })?.src).toBe(
-      '/assets/icons/secrets/lounge/cats/special/quantum_cat.png',
+      '/assets/icons/secrets/lounge/cats/special/quantum_cat_xmas.png',
     );
 
     const specialCats = getDevMembers().filter((member) => member.mode === MEMBER_MODE.SPECIAL_CAT);
@@ -254,7 +303,7 @@ describe('dev member visuals', () => {
       specialCats.every(
         (member) =>
           resolveMemberVisual(member)?.src ===
-          `/assets/icons/secrets/lounge/cats/special/${MEMBER_SPECIAL_CAT[member.id]}_cat.png`,
+          `/assets/icons/secrets/lounge/cats/special/${MEMBER_SPECIAL_CAT[member.id]}_cat_xmas.png`,
       ),
     ).toBe(true);
     expect(SPECIAL_CAT_VARIANTS.map((variant) => variant.src)).toContain(visual?.src);
@@ -264,8 +313,8 @@ describe('dev member visuals', () => {
     const visual = resolveMemberVisual({ id: 'johnnylemonny', mode: MEMBER_MODE.JOHN });
     expect(visual).toEqual({
       kind: 'animated',
-      src: '/assets/icons/secrets/lounge/cats/special/john.gif',
-      pauseSrc: '/assets/icons/secrets/lounge/cats/john_pause.png',
+      src: '/assets/icons/secrets/lounge/cats/special/john_xmas_gif.gif',
+      pauseSrc: '/assets/icons/secrets/lounge/cats/special/john_xmas_pause.png',
       offSrc: '/assets/icons/secrets/lounge/cats/special/off_john.png',
       iconSrc: '/assets/icons/secrets/lounge/cats/john_pause.png',
       width: 505,
@@ -277,9 +326,9 @@ describe('dev member visuals', () => {
     const visual = resolveMemberVisual({ id: STAR_MEMBER_ID, mode: MEMBER_MODE.NAMED });
     expect(visual).toEqual({
       kind: 'animated',
-      src: '/assets/icons/secrets/lounge/cats/special/star_gif.gif',
-      pauseSrc: '/assets/icons/secrets/lounge/cats/special/star_pause.png',
-      offSrc: '/assets/icons/secrets/lounge/cats/special/off_star.png',
+      src: '/assets/icons/secrets/lounge/cats/special/star_xmas_gif.gif',
+      pauseSrc: '/assets/icons/secrets/lounge/cats/special/star-xmas_pause.png',
+      offSrc: '/assets/icons/secrets/lounge/cats/special/off_star_xmas.png',
       iconSrc: '/assets/icons/secrets/lounge/cats/star_pause.png',
       width: 568,
       height: 611,
@@ -290,8 +339,8 @@ describe('dev member visuals', () => {
     const visual = resolveMemberVisual({ id: BEE_MEMBER_ID, mode: MEMBER_MODE.NAMED });
     expect(visual).toEqual({
       kind: 'animated',
-      src: '/assets/icons/secrets/lounge/cats/special/bee-lady-bug_gif.gif',
-      pauseSrc: '/assets/icons/secrets/lounge/cats/special/bee-lady-bug_pause.png',
+      src: '/assets/icons/secrets/lounge/cats/special/bee-lady-bug_xmas_gif.gif',
+      pauseSrc: '/assets/icons/secrets/lounge/cats/special/Bee-Lady-Bug_xmas_pause.png',
       offSrc: '/assets/icons/secrets/lounge/cats/special/off_bee-lady-bug.png',
       iconSrc: '/assets/icons/secrets/lounge/cats/bee-lady-bug_pause.png',
       width: 475,
@@ -303,8 +352,8 @@ describe('dev member visuals', () => {
     const visual = resolveMemberVisual({ id: REPT_MEMBER_ID, mode: MEMBER_MODE.NAMED });
     expect(visual).toEqual({
       kind: 'animated',
-      src: '/assets/icons/secrets/lounge/cats/special/rept-clip_gif.gif',
-      pauseSrc: '/assets/icons/secrets/lounge/cats/special/rept-clip_pause.png',
+      src: '/assets/icons/secrets/lounge/cats/special/rept_clip_xmas_gif.gif',
+      pauseSrc: '/assets/icons/secrets/lounge/cats/special/rspt_cliphat_xmas_pause.png',
       offSrc: '/assets/icons/secrets/lounge/cats/special/off_rept-clip.png',
       iconSrc: '/assets/icons/secrets/lounge/cats/special/rept-clip_pause.png',
       width: 520,
@@ -345,25 +394,19 @@ describe('dev member visuals', () => {
     const earlGrey = lounge.find((member) => member.id === 'NCZ-000005');
     expect(earlGrey?.mode).toBe(MEMBER_MODE.SPECIAL_CAT);
     expect(earlGrey?.visual.src).toBe(
-      '/assets/icons/secrets/lounge/cats/special/earl-gray_cat.png',
+      '/assets/icons/secrets/lounge/cats/special/earl-gray_cat_xmas.png',
     );
     expect(loungeMemberScale(earlGrey!.mode, earlGrey!.placement.scale ?? 1)).toBe(1);
 
     const mini = lounge.find((member) => member.id === 'NCZ-000011');
     expect(mini?.mode).toBe(MEMBER_MODE.MINI_CAT);
-    expect(mini?.visual.src).toBe('/assets/icons/secrets/lounge/cats/special/ninja_mini.png');
+    expect(mini?.visual.src).toBe('/assets/icons/secrets/lounge/cats/special/ninja_mini_xmas.png');
     expect(loungeMemberScale(mini!.mode, mini!.placement.scale ?? 1)).toBe(0.7);
 
     const john = lounge.find((member) => member.id === 'NCZ-000001');
     expect(john?.mode).toBe(MEMBER_MODE.JOHN);
-    expect(john?.visual.src).toBe('/assets/icons/secrets/lounge/cats/special/john.gif');
-    expect(Number.parseFloat(john?.placement.left ?? '')).toBeGreaterThanOrEqual(
-      LOUNGE_BACK_ROW.leftMin,
-    );
-    expect(
-      Number.parseFloat(john?.placement.left ?? '') +
-        LOUNGE_BACK_PHONE_WIDTH.john * LOUNGE_BACK_ROW_SCALE,
-    ).toBeLessThanOrEqual(LOUNGE_BACK_ROW.rightMax + 0.02);
+    expect(john?.visual.src).toBe('/assets/icons/secrets/lounge/cats/special/john_xmas_gif.gif');
+    expect(john?.placement.left).toBe('14.5%');
     expect(john?.placement.bottom).toBe(LOUNGE_BACK_ROW.bottom);
     expect(john?.placement.scale).toBe(LOUNGE_BACK_ROW_SCALE);
     expect(loungeMemberScale(john!.mode, john!.placement.scale ?? 1)).toBeCloseTo(
@@ -373,47 +416,37 @@ describe('dev member visuals', () => {
 
     const star = lounge.find((member) => member.id === STAR_MEMBER_ID);
     expect(star?.mode).toBe(MEMBER_MODE.NAMED);
-    expect(star?.visual.src).toBe('/assets/icons/secrets/lounge/cats/special/star_gif.gif');
-    expect(Number.parseFloat(star?.placement.left ?? '')).toBeGreaterThanOrEqual(
-      LOUNGE_BACK_ROW.leftMin,
-    );
-    expect(
-      Number.parseFloat(star?.placement.left ?? '') +
-        LOUNGE_BACK_PHONE_WIDTH.star * LOUNGE_BACK_ROW_SCALE,
-    ).toBeLessThanOrEqual(LOUNGE_BACK_ROW.rightMax + 0.02);
-    expect(star?.placement.bottom).toBe(LOUNGE_BACK_ROW.bottom);
+    expect(star?.visual.src).toBe('/assets/icons/secrets/lounge/cats/special/star_xmas_gif.gif');
+    expect(star?.placement.left).toBe('32%');
+    expect(star?.placement.bottom).toBe(LOUNGE_BACK_ROW.bottom - 1);
     expect(star?.placement.scale).toBe(LOUNGE_BACK_ROW_SCALE);
     expect(loungeMemberScale(star!.mode, star!.placement.scale ?? 1)).toBe(LOUNGE_BACK_ROW_SCALE);
-    expect(star?.placement.zIndex).toBe(john?.placement.zIndex);
+    expect(star?.placement.zIndex).toBe(4601);
 
     const bee = lounge.find((member) => member.id === BEE_MEMBER_ID);
     expect(bee?.mode).toBe(MEMBER_MODE.NAMED);
-    expect(bee?.visual.src).toBe('/assets/icons/secrets/lounge/cats/special/bee-lady-bug_gif.gif');
-    expect(Number.parseFloat(bee?.placement.left ?? '')).toBeGreaterThanOrEqual(
-      LOUNGE_BACK_ROW.leftMin,
+    expect(bee?.visual.src).toBe(
+      '/assets/icons/secrets/lounge/cats/special/bee-lady-bug_xmas_gif.gif',
     );
-    expect(
-      Number.parseFloat(bee?.placement.left ?? '') +
-        LOUNGE_BACK_PHONE_WIDTH.bee * LOUNGE_BACK_ROW_SCALE,
-    ).toBeLessThanOrEqual(LOUNGE_BACK_ROW.rightMax + 0.02);
+    expect(bee?.placement.left).toBe('47%');
     expect(bee?.placement.bottom).toBe(LOUNGE_BACK_ROW.bottom);
-    expect(bee?.placement.scale).toBe(LOUNGE_BACK_ROW_SCALE);
-    expect(loungeMemberScale(bee!.mode, bee!.placement.scale ?? 1)).toBe(LOUNGE_BACK_ROW_SCALE);
+    expect(bee?.placement.scale).toBeCloseTo(LOUNGE_BACK_ROW_SCALE * 0.9);
+    expect(loungeMemberScale(bee!.mode, bee!.placement.scale ?? 1)).toBeCloseTo(
+      LOUNGE_BACK_ROW_SCALE * 0.9,
+    );
     expect(bee?.placement.zIndex).toBe(john?.placement.zIndex);
 
     const rept = lounge.find((member) => member.id === REPT_MEMBER_ID);
     expect(rept?.mode).toBe(MEMBER_MODE.NAMED);
-    expect(rept?.visual.src).toBe('/assets/icons/secrets/lounge/cats/special/rept-clip_gif.gif');
-    expect(Number.parseFloat(rept?.placement.left ?? '')).toBeGreaterThanOrEqual(
-      LOUNGE_BACK_ROW.leftMin,
+    expect(rept?.visual.src).toBe(
+      '/assets/icons/secrets/lounge/cats/special/rept_clip_xmas_gif.gif',
     );
-    expect(
-      Number.parseFloat(rept?.placement.left ?? '') +
-        LOUNGE_BACK_PHONE_WIDTH.rept * LOUNGE_BACK_ROW_SCALE,
-    ).toBeLessThanOrEqual(LOUNGE_BACK_ROW.rightMax + 0.02);
+    expect(rept?.placement.left).toBe('55.8%');
     expect(rept?.placement.bottom).toBe(LOUNGE_BACK_ROW.bottom);
-    expect(rept?.placement.scale).toBe(LOUNGE_BACK_ROW_SCALE);
-    expect(loungeMemberScale(rept!.mode, rept!.placement.scale ?? 1)).toBe(LOUNGE_BACK_ROW_SCALE);
+    expect(rept?.placement.scale).toBeCloseTo(LOUNGE_BACK_ROW_SCALE * 0.9 * 1.2);
+    expect(loungeMemberScale(rept!.mode, rept!.placement.scale ?? 1)).toBeCloseTo(
+      LOUNGE_BACK_ROW_SCALE * 0.9 * 1.2,
+    );
     expect(rept?.placement.zIndex).toBe(john?.placement.zIndex);
 
     const backRow = [
@@ -422,18 +455,20 @@ describe('dev member visuals', () => {
         width: LOUNGE_BACK_PHONE_WIDTH.john * LOUNGE_BACK_ROW_SCALE,
       },
       {
-        left: Number.parseFloat(star!.placement.left),
-        width: LOUNGE_BACK_PHONE_WIDTH.star * LOUNGE_BACK_ROW_SCALE,
-      },
-      {
         left: Number.parseFloat(bee!.placement.left),
-        width: LOUNGE_BACK_PHONE_WIDTH.bee * LOUNGE_BACK_ROW_SCALE,
+        width: LOUNGE_BACK_PHONE_WIDTH.bee * LOUNGE_BACK_ROW_SCALE * 0.9,
       },
       {
         left: Number.parseFloat(rept!.placement.left),
-        width: LOUNGE_BACK_PHONE_WIDTH.rept * LOUNGE_BACK_ROW_SCALE,
+        width: LOUNGE_BACK_PHONE_WIDTH.rept * LOUNGE_BACK_ROW_SCALE * 0.9 * 1.2,
       },
     ];
+    const starBaseWidth = LOUNGE_BACK_PHONE_WIDTH.star * LOUNGE_BACK_ROW_SCALE;
+    const starWidth = starBaseWidth * 1.65;
+    const starBounds = {
+      left: Number.parseFloat(star!.placement.left) - (starWidth - starBaseWidth) / 2,
+      width: starWidth,
+    };
     for (const member of backRow) {
       expect(
         loungeBackSpritesOverlap(
@@ -442,10 +477,20 @@ describe('dev member visuals', () => {
           backRow.filter((other) => other !== member),
         ),
       ).toBe(false);
+      expect(loungeBackSpritesOverlap(member.left, member.width, [starBounds])).toBe(false);
     }
 
     for (let index = 0; index < 24; index += 1) {
       const rerolled = getLoungeDevMembers();
+      expect(
+        rerolled
+          .filter((member) => member.mode >= MEMBER_MODE.NAMED)
+          .map(({ id, placement }) => [id, placement.left, placement.bottom, placement.scale]),
+      ).toEqual(
+        lounge
+          .filter((member) => member.mode >= MEMBER_MODE.NAMED)
+          .map(({ id, placement }) => [id, placement.left, placement.bottom, placement.scale]),
+      );
       const rerolledBack = [
         {
           left: Number.parseFloat(
@@ -455,21 +500,15 @@ describe('dev member visuals', () => {
         },
         {
           left: Number.parseFloat(
-            rerolled.find((member) => member.id === STAR_MEMBER_ID)!.placement.left,
-          ),
-          width: LOUNGE_BACK_PHONE_WIDTH.star * LOUNGE_BACK_ROW_SCALE,
-        },
-        {
-          left: Number.parseFloat(
             rerolled.find((member) => member.id === BEE_MEMBER_ID)!.placement.left,
           ),
-          width: LOUNGE_BACK_PHONE_WIDTH.bee * LOUNGE_BACK_ROW_SCALE,
+          width: LOUNGE_BACK_PHONE_WIDTH.bee * LOUNGE_BACK_ROW_SCALE * 0.9,
         },
         {
           left: Number.parseFloat(
             rerolled.find((member) => member.id === REPT_MEMBER_ID)!.placement.left,
           ),
-          width: LOUNGE_BACK_PHONE_WIDTH.rept * LOUNGE_BACK_ROW_SCALE,
+          width: LOUNGE_BACK_PHONE_WIDTH.rept * LOUNGE_BACK_ROW_SCALE * 0.9 * 1.2,
         },
       ];
       for (const member of rerolledBack) {
@@ -497,7 +536,7 @@ describe('dev member visuals', () => {
     expect(bee!.placement.bottom).toBeLessThan(backEggBottom);
     expect(rept!.placement.bottom).toBeLessThan(backEggBottom);
     expect(john!.placement.zIndex).toBe(loungeFloorZIndex(john!.placement.bottom));
-    expect(star!.placement.zIndex).toBe(loungeFloorZIndex(star!.placement.bottom));
+    expect(star!.placement.zIndex).toBe(4601);
     expect(bee!.placement.zIndex).toBe(loungeFloorZIndex(bee!.placement.bottom));
     expect(rept!.placement.zIndex).toBe(loungeFloorZIndex(rept!.placement.bottom));
     expect(john!.placement.zIndex!).toBeGreaterThan(loungeFloorZIndex(LOUNGE_BACK_FLOOR_BOTTOM));

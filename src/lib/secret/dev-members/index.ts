@@ -116,7 +116,7 @@ export function getLoungeDevMembers(): readonly LoungeDevMember[] {
     .map((member) => member.id);
   const eggPlacements = placeLoungeEggs(eggIds);
   const eggPlacementById = new Map(eggIds.map((id, index) => [id, eggPlacements[index]!]));
-  const backRow = placeLoungeBackRow();
+  const backRow = placeLoungeBackRow(() => 0.5);
 
   const placed: LoungeDevMember[] = [];
 
@@ -128,13 +128,17 @@ export function getLoungeDevMembers(): readonly LoungeDevMember[] {
       member.mode === MEMBER_MODE.EGG
         ? (eggPlacementById.get(member.id) ?? { left: '50%', bottom: 8 })
         : member.mode === MEMBER_MODE.JOHN
-          ? backRow.john
+          ? { ...backRow.john, left: '14.5%' }
           : member.id === STAR_MEMBER_ID
-            ? backRow.star
+            ? { ...backRow.star, left: '32%', bottom: backRow.star.bottom - 1, zIndex: 4601 }
             : member.id === BEE_MEMBER_ID
-              ? backRow.bee
+              ? { ...backRow.bee, left: '47%', scale: (backRow.bee.scale ?? 1) * 0.9 }
               : member.id === REPT_MEMBER_ID
-                ? backRow.rept
+                ? {
+                    ...backRow.rept,
+                    left: '55.8%',
+                    scale: (backRow.rept.scale ?? 1) * 0.9 * 1.2,
+                  }
                 : member.mode === MEMBER_MODE.MINI_CAT || member.mode === MEMBER_MODE.SPECIAL_CAT
                   ? placeLoungeSpecial(visual.width * loungeMemberScale(member.mode))
                   : placeLoungeMember();
