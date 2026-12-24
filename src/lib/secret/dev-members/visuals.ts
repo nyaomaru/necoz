@@ -60,7 +60,7 @@ const OFF_CAT_LEFT = '/assets/icons/secrets/lounge/cats/special/off_cat_left.png
 const OFF_MINI_CAT = '/assets/icons/secrets/lounge/cats/special/off_mini-cat.png';
 const OFF_MINI_CAT_LEFT = '/assets/icons/secrets/lounge/cats/special/off_mini-cat_left.png';
 const OFF_JOHN = '/assets/icons/secrets/lounge/cats/special/off_john.png';
-const OFF_STAR = '/assets/icons/secrets/lounge/cats/special/off_star.png';
+const OFF_STAR = '/assets/icons/secrets/lounge/cats/special/off_star_xmas.png';
 const OFF_BEE = '/assets/icons/secrets/lounge/cats/special/off_bee-lady-bug.png';
 const OFF_REPT = '/assets/icons/secrets/lounge/cats/special/off_rept-clip.png';
 

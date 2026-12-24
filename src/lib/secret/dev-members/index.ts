@@ -130,7 +130,7 @@ export function getLoungeDevMembers(): readonly LoungeDevMember[] {
         : member.mode === MEMBER_MODE.JOHN
           ? { ...backRow.john, left: '14.5%' }
           : member.id === STAR_MEMBER_ID
-            ? { ...backRow.star, left: '32%', bottom: backRow.star.bottom - 0.6, zIndex: 4601 }
+            ? { ...backRow.star, left: '32%', bottom: backRow.star.bottom - 1, zIndex: 4601 }
             : member.id === BEE_MEMBER_ID
               ? { ...backRow.bee, left: '47%', scale: (backRow.bee.scale ?? 1) * 0.9 }
               : member.id === REPT_MEMBER_ID

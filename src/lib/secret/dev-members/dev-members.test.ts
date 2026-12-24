@@ -323,7 +323,7 @@ describe('dev member visuals', () => {
       kind: 'animated',
       src: '/assets/icons/secrets/lounge/cats/special/star_xmas_gif.gif',
       pauseSrc: '/assets/icons/secrets/lounge/cats/special/star-xmas_pause.png',
-      offSrc: '/assets/icons/secrets/lounge/cats/special/off_star.png',
+      offSrc: '/assets/icons/secrets/lounge/cats/special/off_star_xmas.png',
       iconSrc: '/assets/icons/secrets/lounge/cats/star_pause.png',
       width: 568,
       height: 611,
@@ -413,7 +413,7 @@ describe('dev member visuals', () => {
     expect(star?.mode).toBe(MEMBER_MODE.NAMED);
     expect(star?.visual.src).toBe('/assets/icons/secrets/lounge/cats/special/star_xmas_gif.gif');
     expect(star?.placement.left).toBe('32%');
-    expect(star?.placement.bottom).toBe(LOUNGE_BACK_ROW.bottom - 0.6);
+    expect(star?.placement.bottom).toBe(LOUNGE_BACK_ROW.bottom - 1);
     expect(star?.placement.scale).toBe(LOUNGE_BACK_ROW_SCALE);
     expect(loungeMemberScale(star!.mode, star!.placement.scale ?? 1)).toBe(LOUNGE_BACK_ROW_SCALE);
     expect(star?.placement.zIndex).toBe(4601);
