@@ -16,6 +16,17 @@ export type OfficeProject = {
   iconHeight?: number;
   /** Footer / dialog icon path. Defaults to /assets/icons/secrets/office/secret-office-${slug}-icon.png. */
   iconSrc?: string;
+  /** Scene image override for projects that use a distinct icon asset. */
+  sceneSrc?: string;
+  /** Character or decoration layered over the scene image. */
+  sceneOverlay?: {
+    src: string;
+    hoverSrc: string;
+    width: number;
+    height: number;
+    left: string;
+    bottom: string;
+  };
   zIndex?: number;
   /** Desktop size multiplier. Defaults to 1. */
   desktopScale?: number;
@@ -46,12 +57,22 @@ export const officeProjects: OfficeProject[] = [
     width: 1315,
     height: 335,
     animated: false,
+    sceneSrc: '/assets/icons/secrets/office/secret-office-rocket-launch-pad-icon.png',
+    sceneOverlay: {
+      src: '/assets/icons/secrets/office/nyaomaru-xmas.gif',
+      hoverSrc: '/assets/icons/secrets/office/nyaomaru_xmas_01.png',
+      width: 166,
+      height: 161,
+      left: '50%',
+      bottom: '58%',
+    },
     desktop: { left: '45.23%', bottom: 21.01 },
     phone: { left: '36%', bottom: 26 },
     zIndex: 2,
-    description: '🚧 Developing a rocket to go into space 🚧',
-    iconWidth: 1315,
-    iconHeight: 335,
+    description: 'Merry Christmas!!! 🎅🎄🎉 Go to lounge! 👉',
+    iconSrc: '/assets/icons/secrets/office/nyaomaru_xmas_01.png',
+    iconWidth: 830,
+    iconHeight: 805,
   },
   {
     slug: 'cat-tower',
