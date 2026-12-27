@@ -1,4 +1,5 @@
 import { BREAKPOINT_PIXELS } from '~/styles/breakpoints.mjs';
+import { getSecretAnimationSpeedMultiplier } from '~/lib/secret-focus/secret-animation-speed';
 
 const APPROACH_DURATION_MS = 1500;
 const OPEN_DURATION_MS = 1750;
@@ -23,7 +24,7 @@ export const setupSecretHouse = () => {
     scene.dataset.state = 'entered';
     window.setTimeout(() => {
       window.dispatchEvent(new Event('necoz:secret-house-entered'));
-    }, CLOSED_DURATION_MS);
+    }, CLOSED_DURATION_MS / getSecretAnimationSpeedMultiplier());
   };
 
   const enterHouse = () => {
@@ -47,13 +48,14 @@ export const setupSecretHouse = () => {
     const previousApproachDistance = Math.max(0, previousStopX - previousStartX);
     const entryDistance = entryX - approachX;
     const speedMultiplier = isPhone ? PHONE_SPEED_MULTIPLIER : 1;
+    const secretAnimationSpeedMultiplier = getSecretAnimationSpeedMultiplier();
     scene.style.setProperty(
       '--house-approach-duration',
-      `${getApproachDuration(approachDistance, previousApproachDistance) / speedMultiplier}ms`,
+      `${getApproachDuration(approachDistance, previousApproachDistance) / speedMultiplier / secretAnimationSpeedMultiplier}ms`,
     );
     scene.style.setProperty(
       '--house-entry-duration',
-      `${getEntryDuration(previousApproachDistance, entryDistance) / speedMultiplier}ms`,
+      `${getEntryDuration(previousApproachDistance, entryDistance) / speedMultiplier / secretAnimationSpeedMultiplier}ms`,
     );
     scene.dataset.state = 'approach';
   };
@@ -62,7 +64,7 @@ export const setupSecretHouse = () => {
   const scheduleEntry = () => {
     if (startScheduled) return;
     startScheduled = true;
-    window.setTimeout(enterHouse, AUTO_START_DELAY_MS);
+    window.setTimeout(enterHouse, AUTO_START_DELAY_MS / getSecretAnimationSpeedMultiplier());
   };
   window.addEventListener('necoz:secret-house-ready', scheduleEntry, { once: true });
   if (
@@ -76,12 +78,12 @@ export const setupSecretHouse = () => {
       scene.dataset.state = 'open';
       window.setTimeout(() => {
         if (scene.dataset.state === 'open') scene.dataset.state = 'enter';
-      }, OPEN_DURATION_MS);
+      }, OPEN_DURATION_MS / getSecretAnimationSpeedMultiplier());
     } else if (event.animationName === 'enter-house' && scene.dataset.state === 'enter') {
       scene.dataset.state = 'inside';
       window.setTimeout(() => {
         if (scene.dataset.state === 'inside') finishEntry();
-      }, INSIDE_DURATION_MS);
+      }, INSIDE_DURATION_MS / getSecretAnimationSpeedMultiplier());
     }
   });
 };

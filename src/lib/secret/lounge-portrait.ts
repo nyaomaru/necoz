@@ -1,4 +1,5 @@
 import { LOUNGE_BACK_FLOOR_BOTTOM } from '~/lib/secret/dev-members/lounge-floor';
+import { getSecretAnimationSpeedMultiplier } from '~/lib/secret-focus/secret-animation-speed';
 
 /** Chance that turning the lounge light back on reveals the portrait. */
 export const LOUNGE_PORTRAIT_CHANCE = 0.1;
@@ -66,7 +67,8 @@ export function startLoungePortraitWalk(portrait: HTMLElement, phone: boolean): 
   let timer = 0;
 
   const place = (nextLeft: number, nextDirection: LoungePortraitDirection, animate: boolean) => {
-    portrait.style.transition = animate ? `left ${LOUNGE_PORTRAIT_WALK.moveMs}ms linear` : 'none';
+    const moveDuration = LOUNGE_PORTRAIT_WALK.moveMs / getSecretAnimationSpeedMultiplier();
+    portrait.style.transition = animate ? `left ${moveDuration}ms linear` : 'none';
     portrait.style.left = `${nextLeft}%`;
     image.src = loungePortraitSprite(nextDirection);
   };
@@ -79,7 +81,10 @@ export function startLoungePortraitWalk(portrait: HTMLElement, phone: boolean): 
     place(nextLeft, direction, true);
     left = nextLeft;
     direction = nextLoungePortraitDirection(direction);
-    timer = window.setTimeout(step, LOUNGE_PORTRAIT_WALK.moveMs);
+    timer = window.setTimeout(
+      step,
+      LOUNGE_PORTRAIT_WALK.moveMs / getSecretAnimationSpeedMultiplier(),
+    );
   };
 
   timer = window.setTimeout(step, 0);

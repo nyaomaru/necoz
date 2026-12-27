@@ -1,5 +1,6 @@
 import { loungeFloorZIndex } from '~/lib/secret/dev-members/lounge-floor';
 import { wanderStartDelaysFor } from '~/lib/secret/dev-members/wander-start';
+import { getSecretAnimationSpeedMultiplier } from '~/lib/secret-focus/secret-animation-speed';
 
 /** Floor area bean-cats may wander within (percent of the lounge scene). */
 export const BEAN_CAT_BOUNDS = {
@@ -105,7 +106,11 @@ export function startBeanCatWander(
 
   cats.forEach((element, index) => {
     pinCurrentPlacement(element);
-    schedule(signal, () => wanderStep(element, signal), delays[index] ?? 0);
+    schedule(
+      signal,
+      () => wanderStep(element, signal),
+      (delays[index] ?? 0) / getSecretAnimationSpeedMultiplier(),
+    );
   });
 
   return () => controller.abort();
@@ -116,7 +121,10 @@ function wanderStep(element: HTMLElement, signal: AbortSignal): void {
 
   const current = readBeanCatPosition(element);
   const target = nextBeanCatStep(current);
-  const { moveMs, waitMs } = nextBeanCatDurations();
+  const speedMultiplier = getSecretAnimationSpeedMultiplier();
+  const durations = nextBeanCatDurations();
+  const moveMs = durations.moveMs / speedMultiplier;
+  const waitMs = durations.waitMs / speedMultiplier;
 
   // While walking, use the front-most point of the hop so overlaps read correctly mid-move.
   applyBeanCatPose(element, target, Math.min(current.bottom, target.bottom));

@@ -3,6 +3,7 @@ import { MINI_MEMBER_SCALE } from '~/lib/secret/dev-members/member-scale';
 import { SPECIAL_PLACE_BOUNDS, specialSpawnSpan } from '~/lib/secret/dev-members/special-placement';
 import { MEMBER_MODE, type MemberMode } from '~/lib/secret/dev-members/types';
 import { wanderStartDelaysFor } from '~/lib/secret/dev-members/wander-start';
+import { getSecretAnimationSpeedMultiplier } from '~/lib/secret-focus/secret-animation-speed';
 
 const PHONE_SCENE_WIDTH = 4615;
 
@@ -183,7 +184,11 @@ export function startSpecialCatWander(
     const mode = readMemberMode(element);
     const widthPct = specialDisplayedWidthPct(Number(element.dataset.memberWidth), mode);
     pinCurrentPlacement(element, widthPct);
-    schedule(signal, () => wanderStep(element, mode, widthPct, signal), delays[index] ?? 0);
+    schedule(
+      signal,
+      () => wanderStep(element, mode, widthPct, signal),
+      (delays[index] ?? 0) / getSecretAnimationSpeedMultiplier(),
+    );
   });
 
   return () => controller.abort();
@@ -212,7 +217,10 @@ function wanderStep(
 
   const current = readSpecialCatPosition(element, widthPct);
   const target = nextSpecialCatStep(current, widthPct, mode);
-  const { moveMs, waitMs } = nextSpecialCatDurations(mode);
+  const speedMultiplier = getSecretAnimationSpeedMultiplier();
+  const durations = nextSpecialCatDurations(mode);
+  const moveMs = durations.moveMs / speedMultiplier;
+  const waitMs = durations.waitMs / speedMultiplier;
 
   const facing = specialCatFacing(current.left, target.left);
   if (facing) element.dataset.facing = facing;

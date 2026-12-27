@@ -1,3 +1,5 @@
+import { getSecretAnimationSpeedMultiplier } from '~/lib/secret-focus/secret-animation-speed';
+
 const TYPEWRITER_INTERVAL_MS = 10;
 
 export function createProjectTypewriter(container: HTMLElement) {
@@ -31,14 +33,17 @@ export function createProjectTypewriter(container: HTMLElement) {
 
       let count = 0;
       render(count);
-      timer = window.setInterval(() => {
-        count += 1;
-        if (count === characters.length) {
-          finish();
-          return;
-        }
-        render(count);
-      }, TYPEWRITER_INTERVAL_MS);
+      timer = window.setInterval(
+        () => {
+          count += 1;
+          if (count === characters.length) {
+            finish();
+            return;
+          }
+          render(count);
+        },
+        Math.max(1, TYPEWRITER_INTERVAL_MS / getSecretAnimationSpeedMultiplier()),
+      );
     },
     finish,
   };
