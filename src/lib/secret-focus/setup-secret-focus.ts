@@ -11,6 +11,10 @@ import {
   getSecretFocusDuration,
   getSecretFocusSize,
 } from '~/lib/secret-focus/focus-transition';
+import {
+  getSecretAnimationSpeedMultiplier,
+  markSecretAnimationSeen,
+} from '~/lib/secret-focus/secret-animation-speed';
 
 const OVERLAY_SELECTOR = '[data-secret-focus-overlay]';
 
@@ -120,7 +124,7 @@ const runEnter = async (overlay: HTMLElement) => {
 
   showOverlay(overlay, SECRET_FOCUS_END_SIZE_PX);
   overlay.classList.add('is-loading');
-  await wait(SECRET_LOADING_DURATION_MS);
+  await wait(SECRET_LOADING_DURATION_MS / getSecretAnimationSpeedMultiplier());
   clearClosedEntry();
   hideOverlay(overlay);
   window.dispatchEvent(new Event('necoz:secret-house-ready'));
@@ -130,6 +134,7 @@ const runRoomTransition = async (overlay: HTMLElement) => {
   const house = document.querySelector<HTMLElement>('[data-secret-house-view]');
   const room = document.querySelector<HTMLElement>('[data-secret-room]');
   if (!house || !room) return;
+  const speedMultiplier = getSecretAnimationSpeedMultiplier();
 
   if (!prefersReducedMotion()) {
     showOverlay(overlay, SECRET_FOCUS_START_SIZE_PX);
@@ -138,7 +143,7 @@ const runRoomTransition = async (overlay: HTMLElement) => {
       overlay,
       SECRET_FOCUS_START_SIZE_PX,
       SECRET_FOCUS_END_SIZE_PX,
-      SECRET_FOCUS_IN_DURATION_MS,
+      SECRET_FOCUS_IN_DURATION_MS / speedMultiplier,
     );
   }
 
@@ -155,10 +160,11 @@ const runRoomTransition = async (overlay: HTMLElement) => {
       overlay,
       SECRET_FOCUS_END_SIZE_PX,
       SECRET_FOCUS_START_SIZE_PX,
-      SECRET_FOCUS_OUT_DURATION_MS,
+      SECRET_FOCUS_OUT_DURATION_MS / speedMultiplier,
     );
   }
   hideOverlay(overlay);
+  markSecretAnimationSeen();
 };
 
 export const setupSecretFocus = () => {
