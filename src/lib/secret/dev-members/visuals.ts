@@ -64,7 +64,6 @@ const BEAN_CAT_VARIANTS = [
   { src: '/assets/icons/secrets/lounge/cats/hatching-cat_02.png', width: 235, height: 150 },
   { src: '/assets/icons/secrets/lounge/cats/hatching-cat_03.png', width: 285, height: 135 },
   { src: '/assets/icons/secrets/lounge/cats/hatching-cat_04.png', width: 230, height: 130 },
-  { src: '/assets/icons/secrets/lounge/cats/hatching-cat_05.png', width: 275, height: 130 },
 ] as const;
 
 const EVANGELINE_ROME_BEAN_CAT = {

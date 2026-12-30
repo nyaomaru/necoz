@@ -193,11 +193,11 @@ describe('dev member visuals', () => {
     const again = resolveMemberVisual({ id: 'pjdeveloper896', mode: MEMBER_MODE.BEAN_CAT });
     expect(first).toEqual(again);
     expect(first?.kind).toBe('static');
-    expect(first?.src).toMatch(/\/assets\/icons\/secrets\/lounge\/cats\/hatching-cat_0[1-5]\.png$/);
+    expect(first?.src).toMatch(/\/assets\/icons\/secrets\/lounge\/cats\/hatching-cat_0[1-4]\.png$/);
 
     const indexes = new Set(
       ['pjdeveloper896', 'mestonecold', 'gtref', 'akhourianmolkumar', 'glnurltn'].map((id) =>
-        pickVariantIndex(id, 5),
+        pickVariantIndex(id, 4),
       ),
     );
     expect(indexes.size).toBeGreaterThan(1);
@@ -212,11 +212,22 @@ describe('dev member visuals', () => {
     expect(visuals.every(Boolean)).toBe(true);
   });
 
-  it('uses the regular hatching cat for the fifth bean-cat', () => {
+  it('reserves hatching cat 05 for Evangelina', () => {
     const visual = resolveMemberVisual({ id: 'NCZ-000063', mode: MEMBER_MODE.BEAN_CAT });
     expect(visual?.src).toBe('/assets/icons/secrets/lounge/cats/hatching-cat_05.png');
     expect(visual?.width).toBe(275);
     expect(visual?.height).toBe(130);
+
+    const otherBeanCats = getDevMembers().filter(
+      (member) => member.mode === MEMBER_MODE.BEAN_CAT && member.id !== 'NCZ-000063',
+    );
+    expect(
+      otherBeanCats.every(
+        (member) =>
+          resolveMemberVisual(member)?.src !==
+          '/assets/icons/secrets/lounge/cats/hatching-cat_05.png',
+      ),
+    ).toBe(true);
   });
 
   it('maps mini cat members to their assigned mini special cats', () => {
