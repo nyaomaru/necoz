@@ -6,11 +6,6 @@ import {
 } from '~/lib/secret/dev-members/types';
 
 const EGG_PAUSE = '/assets/icons/secrets/lounge/cats/egg_pause.png';
-const EGG_XMAS_GIFS: Partial<Record<EggVariant, string>> = {
-  'egg-01': '/assets/icons/secrets/lounge/cats/egg_01_xmas_gif.gif',
-  'egg-02': '/assets/icons/secrets/lounge/cats/egg_02_xmas_gif.gif',
-  'egg-03': '/assets/icons/secrets/lounge/cats/egg_03_xmas_gif.gif',
-};
 
 const EGG_VISUALS: Record<EggVariant, MemberVisual> = {
   egg: {
@@ -47,9 +42,9 @@ const EGG_VISUALS: Record<EggVariant, MemberVisual> = {
   },
   'hatching-egg': {
     kind: 'animated',
-    src: '/assets/icons/secrets/lounge/cats/hatching-egg_xmas_gif.gif',
-    pauseSrc: '/assets/icons/secrets/lounge/cats/hatching-egg_xmas_pause.png',
-    iconSrc: '/assets/icons/secrets/lounge/cats/hatching-egg_xmas_pause.png',
+    src: '/assets/icons/secrets/lounge/cats/hatching-egg.gif',
+    pauseSrc: '/assets/icons/secrets/lounge/cats/hatching-egg_pause.png',
+    iconSrc: '/assets/icons/secrets/lounge/cats/hatching-egg_pause.png',
     width: 280,
     height: 255,
   },
@@ -60,7 +55,7 @@ const OFF_CAT_LEFT = '/assets/icons/secrets/lounge/cats/special/off_cat_left.png
 const OFF_MINI_CAT = '/assets/icons/secrets/lounge/cats/special/off_mini-cat.png';
 const OFF_MINI_CAT_LEFT = '/assets/icons/secrets/lounge/cats/special/off_mini-cat_left.png';
 const OFF_JOHN = '/assets/icons/secrets/lounge/cats/special/off_john.png';
-const OFF_STAR = '/assets/icons/secrets/lounge/cats/special/off_star_xmas.png';
+const OFF_STAR = '/assets/icons/secrets/lounge/cats/special/off_star.png';
 const OFF_BEE = '/assets/icons/secrets/lounge/cats/special/off_bee-lady-bug.png';
 const OFF_REPT = '/assets/icons/secrets/lounge/cats/special/off_rept-clip.png';
 
@@ -69,44 +64,44 @@ const BEAN_CAT_VARIANTS = [
   { src: '/assets/icons/secrets/lounge/cats/hatching-cat_02.png', width: 235, height: 150 },
   { src: '/assets/icons/secrets/lounge/cats/hatching-cat_03.png', width: 285, height: 135 },
   { src: '/assets/icons/secrets/lounge/cats/hatching-cat_04.png', width: 230, height: 130 },
-  { src: '/assets/icons/secrets/lounge/cats/hatching-cat_01_xmas.png', width: 330, height: 165 },
-  { src: '/assets/icons/secrets/lounge/cats/hatching-cat_02_xmas.png', width: 255, height: 165 },
-  { src: '/assets/icons/secrets/lounge/cats/hatching-cat_03_xmas.png', width: 340, height: 155 },
-  { src: '/assets/icons/secrets/lounge/cats/hatching-cat_04_xmas.png', width: 285, height: 150 },
 ] as const;
 
 const EVANGELINE_ROME_BEAN_CAT = {
   id: 'NCZ-000063',
   visual: {
-    src: '/assets/icons/secrets/lounge/cats/hatching-cat_05_xmas.png',
+    src: '/assets/icons/secrets/lounge/cats/hatching-cat_05.png',
     width: 275,
     height: 130,
   },
 } as const;
 
-const SPECIAL_CAT_NAMES = ['earl-gray', 'fire', 'ninja', 'passion', 'quantum', 'whale'] as const;
+const SPECIAL_CAT_NAMES = [
+  'akhouri',
+  'earl-gray',
+  'fire',
+  'g-type',
+  'ninja',
+  'passion',
+  'quantum',
+  'whale',
+] as const;
 type SpecialCatName = (typeof SPECIAL_CAT_NAMES)[number] | 'csm' | 'gulnur';
-const XMAS_SPECIAL_CAT_NAMES = ['earl-gray', 'passion', 'quantum', 'whale'] as const;
-const XMAS_MINI_CAT_NAMES = ['csm', 'fire', 'gulnur', 'ninja'] as const;
+const SPECIAL_CAT_VARIANT_NAMES = ['earl-gray', 'passion', 'quantum', 'whale'] as const;
+const MINI_CAT_NAMES_WITHOUT_LEFT_SPRITE = ['akhouri', 'g-type'] as const;
 
 const MINI_CAT_SIZE = { width: 625, height: 415 } as const;
 const SPECIAL_CAT_SIZE = { width: 585, height: 440 } as const;
 
 function specialCatVisual(name: SpecialCatName, size: 'mini' | 'cat'): MemberVisual {
   const dimensions = size === 'mini' ? MINI_CAT_SIZE : SPECIAL_CAT_SIZE;
-  const isXmasSpecialCat =
-    size === 'cat' && XMAS_SPECIAL_CAT_NAMES.some((xmasName) => xmasName === name);
-  const isXmasMiniCat =
-    size === 'mini' && XMAS_MINI_CAT_NAMES.some((xmasName) => xmasName === name);
-  const hasXmasHat = isXmasSpecialCat || isXmasMiniCat;
-  const spriteName = `${name}_${size}${hasXmasHat ? '_xmas' : ''}`;
-  const src = `/assets/icons/secrets/lounge/cats/special/${spriteName}.png`;
+  const src = `/assets/icons/secrets/lounge/cats/special/${name}_${size}.png`;
   return {
     kind: 'static',
     src,
-    leftSrc: hasXmasHat
-      ? `/assets/icons/secrets/lounge/cats/special/${name}_${size}_left_xmas.png`
-      : `/assets/icons/secrets/lounge/cats/special/${name}_${size}_left.png`,
+    leftSrc:
+      size === 'mini' && MINI_CAT_NAMES_WITHOUT_LEFT_SPRITE.some((miniName) => miniName === name)
+        ? src
+        : `/assets/icons/secrets/lounge/cats/special/${name}_${size}_left.png`,
     offSrc: size === 'mini' ? OFF_MINI_CAT : OFF_CAT,
     offLeftSrc: size === 'mini' ? OFF_MINI_CAT_LEFT : OFF_CAT_LEFT,
     iconSrc: src,
@@ -116,15 +111,13 @@ function specialCatVisual(name: SpecialCatName, size: 'mini' | 'cat'): MemberVis
 }
 
 export const MINI_CAT_VARIANTS = SPECIAL_CAT_NAMES.map((name) => ({
-  src: `/assets/icons/secrets/lounge/cats/special/${name}_mini${
-    XMAS_MINI_CAT_NAMES.some((xmasName) => xmasName === name) ? '_xmas' : ''
-  }.png`,
+  src: `/assets/icons/secrets/lounge/cats/special/${name}_mini.png`,
   width: MINI_CAT_SIZE.width,
   height: MINI_CAT_SIZE.height,
 }));
 
-export const SPECIAL_CAT_VARIANTS = XMAS_SPECIAL_CAT_NAMES.map((name) => ({
-  src: `/assets/icons/secrets/lounge/cats/special/${name}_cat_xmas.png`,
+export const SPECIAL_CAT_VARIANTS = SPECIAL_CAT_VARIANT_NAMES.map((name) => ({
+  src: `/assets/icons/secrets/lounge/cats/special/${name}_cat.png`,
   width: SPECIAL_CAT_SIZE.width,
   height: SPECIAL_CAT_SIZE.height,
 }));
@@ -139,15 +132,16 @@ export const MEMBER_SPECIAL_CAT: Readonly<Record<string, SpecialCatName>> = {
   'NCZ-000011': 'ninja',
   'NCZ-000017': 'gulnur',
   'NCZ-000021': 'csm',
+  'NCZ-000014': 'g-type',
+  'NCZ-000015': 'akhouri',
 };
 
-const JOHN_PAUSE = '/assets/icons/secrets/lounge/cats/special/john_xmas_pause.png';
 const JOHN_ICON = '/assets/icons/secrets/lounge/cats/john_pause.png';
 
 const JOHN_VISUAL: MemberVisual = {
   kind: 'animated',
-  src: '/assets/icons/secrets/lounge/cats/special/john_xmas_gif.gif',
-  pauseSrc: JOHN_PAUSE,
+  src: '/assets/icons/secrets/lounge/cats/special/john.gif',
+  pauseSrc: JOHN_ICON,
   offSrc: OFF_JOHN,
   iconSrc: JOHN_ICON,
   width: 505,
@@ -157,13 +151,12 @@ const JOHN_VISUAL: MemberVisual = {
 /** Star is a mapped named member; other unmapped named members stay data-only. */
 export const STAR_MEMBER_ID = 'NCZ-000002';
 
-const STAR_PAUSE = '/assets/icons/secrets/lounge/cats/special/star-xmas_pause.png';
 const STAR_ICON = '/assets/icons/secrets/lounge/cats/star_pause.png';
 
 const STAR_VISUAL: MemberVisual = {
   kind: 'animated',
-  src: '/assets/icons/secrets/lounge/cats/special/star_xmas_gif.gif',
-  pauseSrc: STAR_PAUSE,
+  src: '/assets/icons/secrets/lounge/cats/special/star_gif.gif',
+  pauseSrc: '/assets/icons/secrets/lounge/cats/special/star_pause.png',
   offSrc: OFF_STAR,
   iconSrc: STAR_ICON,
   width: 568,
@@ -173,13 +166,12 @@ const STAR_VISUAL: MemberVisual = {
 /** Bee Ladybug is a mapped named member. */
 export const BEE_MEMBER_ID = 'NCZ-000003';
 
-const BEE_PAUSE = '/assets/icons/secrets/lounge/cats/special/Bee-Lady-Bug_xmas_pause.png';
 const BEE_ICON = '/assets/icons/secrets/lounge/cats/bee-lady-bug_pause.png';
 
 const BEE_VISUAL: MemberVisual = {
   kind: 'animated',
-  src: '/assets/icons/secrets/lounge/cats/special/bee-lady-bug_xmas_gif.gif',
-  pauseSrc: BEE_PAUSE,
+  src: '/assets/icons/secrets/lounge/cats/special/bee-lady-bug_gif.gif',
+  pauseSrc: BEE_ICON,
   offSrc: OFF_BEE,
   iconSrc: BEE_ICON,
   width: 475,
@@ -189,13 +181,12 @@ const BEE_VISUAL: MemberVisual = {
 /** ReptClip is a mapped named member. */
 export const REPT_MEMBER_ID = 'NCZ-000004';
 
-const REPT_PAUSE = '/assets/icons/secrets/lounge/cats/special/rspt_cliphat_xmas_pause.png';
 const REPT_ICON = '/assets/icons/secrets/lounge/cats/special/rept-clip_pause.png';
 
 const REPT_VISUAL: MemberVisual = {
   kind: 'animated',
-  src: '/assets/icons/secrets/lounge/cats/special/rept_clip_xmas_gif.gif',
-  pauseSrc: REPT_PAUSE,
+  src: '/assets/icons/secrets/lounge/cats/special/rept-clip_gif.gif',
+  pauseSrc: REPT_ICON,
   offSrc: OFF_REPT,
   iconSrc: REPT_ICON,
   width: 520,
@@ -253,14 +244,7 @@ export function resolveMemberVisual(
     case MEMBER_MODE.EGG: {
       const variant = member.egg ?? 'egg';
       const visual = EGG_VISUALS[variant] ?? EGG_VISUALS.egg;
-      const xmasSrc = EGG_XMAS_GIFS[variant];
-      return xmasSrc && pickVariantIndex(member.id, 2) === 1
-        ? {
-            ...visual,
-            src: xmasSrc,
-            pauseSrc: '/assets/icons/secrets/lounge/cats/egg_xmas_pause.png',
-          }
-        : visual;
+      return visual;
     }
     case MEMBER_MODE.BEAN_CAT: {
       if (member.id === EVANGELINE_ROME_BEAN_CAT.id) {
