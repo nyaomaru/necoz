@@ -138,10 +138,10 @@ describe('dev member visuals', () => {
       '/assets/icons/secrets/lounge/cats/egg_gif.gif',
     );
     expect(resolveMemberVisual({ id: 'leob', mode: MEMBER_MODE.EGG, egg: 'egg-01' })?.src).toBe(
-      '/assets/icons/secrets/lounge/cats/egg-01_gif.gif',
+      '/assets/icons/secrets/lounge/cats/firework-egg_01.gif',
     );
     expect(resolveMemberVisual({ id: 'leob', mode: MEMBER_MODE.EGG, egg: 'egg-02' })?.src).toBe(
-      '/assets/icons/secrets/lounge/cats/egg-02_gif.gif',
+      '/assets/icons/secrets/lounge/cats/firework-egg_02.gif',
     );
     expect(resolveMemberVisual({ id: 'leob', mode: MEMBER_MODE.EGG, egg: 'egg-03' })?.src).toBe(
       '/assets/icons/secrets/lounge/cats/egg-03_gif.gif',
@@ -165,18 +165,20 @@ describe('dev member visuals', () => {
             ? 'egg_gif.gif'
             : member.egg === 'hatching-egg'
               ? 'hatching-egg.gif'
-              : `${member.egg}_gif.gif`,
+              : member.egg === 'egg-01' || member.egg === 'egg-02'
+                ? `firework-${member.egg.replace('-', '_')}.gif`
+                : `${member.egg}_gif.gif`,
         ].some((src) => resolveMemberVisual(member)?.src.endsWith(src)),
       ),
     ).toBe(true);
   });
 
-  it('uses regular egg GIFs for variants 01 through 03', () => {
+  it('uses the correct GIFs for egg variants 01 through 03', () => {
     const cases = [
-      ['NCZ-000035', 'egg-01', 'egg-01_gif.gif'],
-      ['NCZ-000038', 'egg-01', 'egg-01_gif.gif'],
-      ['NCZ-000039', 'egg-02', 'egg-02_gif.gif'],
-      ['NCZ-000029', 'egg-02', 'egg-02_gif.gif'],
+      ['NCZ-000035', 'egg-01', 'firework-egg_01.gif'],
+      ['NCZ-000038', 'egg-01', 'firework-egg_01.gif'],
+      ['NCZ-000039', 'egg-02', 'firework-egg_02.gif'],
+      ['NCZ-000029', 'egg-02', 'firework-egg_02.gif'],
       ['NCZ-000028', 'egg-03', 'egg-03_gif.gif'],
       ['NCZ-000058', 'egg-03', 'egg-03_gif.gif'],
     ] as const;
@@ -185,6 +187,7 @@ describe('dev member visuals', () => {
       const visual = resolveMemberVisual({ id, mode: MEMBER_MODE.EGG, egg });
       expect(visual?.src).toBe(`/assets/icons/secrets/lounge/cats/${src}`);
       expect(visual?.pauseSrc).toBe('/assets/icons/secrets/lounge/cats/egg_pause.png');
+      if (egg !== 'egg-03') expect(visual?.iconSrc).toBe(visual?.src);
     }
   });
 
