@@ -213,4 +213,9 @@ export const ossPotluckProjects: OssPotluckProject[] = [
     devUsername: 'jsb-securedme',
     projectUrl: 'https://formation.dev.securedme.ca/',
   },
+  {
+    name: 'PasteDB',
+    devUsername: 'aditya_sorathiya_069252f4',
+    projectUrl: 'https://github.com/sorathiya903/pastedb',
+  },
 ];
