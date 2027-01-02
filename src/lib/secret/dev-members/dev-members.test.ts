@@ -427,7 +427,8 @@ describe('dev member visuals', () => {
     expect(star?.placement.bottom).toBe(LOUNGE_BACK_ROW.bottom - 1);
     expect(star?.placement.scale).toBe(LOUNGE_BACK_ROW_SCALE);
     expect(loungeMemberScale(star!.mode, star!.placement.scale ?? 1)).toBe(LOUNGE_BACK_ROW_SCALE);
-    expect(star?.placement.zIndex).toBe(4601);
+    expect(star?.placement.zIndex).toBe(loungeFloorZIndex(star!.placement.bottom));
+    expect(star!.placement.zIndex!).toBeLessThan(loungeFloorZIndex(star!.placement.bottom - 1));
 
     const bee = lounge.find((member) => member.id === BEE_MEMBER_ID);
     expect(bee?.mode).toBe(MEMBER_MODE.NAMED);
@@ -538,7 +539,7 @@ describe('dev member visuals', () => {
     expect(bee!.placement.bottom).toBeLessThan(backEggBottom);
     expect(rept!.placement.bottom).toBeLessThan(backEggBottom);
     expect(john!.placement.zIndex).toBe(loungeFloorZIndex(john!.placement.bottom));
-    expect(star!.placement.zIndex).toBe(4601);
+    expect(star!.placement.zIndex).toBe(loungeFloorZIndex(star!.placement.bottom));
     expect(bee!.placement.zIndex).toBe(loungeFloorZIndex(bee!.placement.bottom));
     expect(rept!.placement.zIndex).toBe(loungeFloorZIndex(rept!.placement.bottom));
     expect(john!.placement.zIndex!).toBeGreaterThan(loungeFloorZIndex(LOUNGE_BACK_FLOOR_BOTTOM));
