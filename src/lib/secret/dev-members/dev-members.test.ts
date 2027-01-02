@@ -275,6 +275,15 @@ describe('dev member visuals', () => {
     expect(MINI_CAT_VARIANTS.map((variant) => variant.src)).toContain(visual?.src);
   });
 
+  it('places Namrith with the mini sprite in both directions', () => {
+    const member = getLoungeDevMembers().find((entry) => entry.id === 'NCZ-000066');
+    expect(member?.mode).toBe(MEMBER_MODE.MINI_CAT);
+    expect(member?.visual).toMatchObject({
+      src: '/assets/icons/secrets/lounge/cats/special/namrith_mini.png',
+      leftSrc: '/assets/icons/secrets/lounge/cats/special/namrith_mini.png',
+    });
+  });
+
   it('maps special cat members to their assigned regular sprites', () => {
     const visual = resolveMemberVisual({ id: 'NCZ-000005', mode: MEMBER_MODE.SPECIAL_CAT });
     expect(visual?.kind).toBe('static');
