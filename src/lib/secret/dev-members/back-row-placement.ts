@@ -41,6 +41,12 @@ export function loungeBackRowScale(widths: LoungeBackRowWidths = LOUNGE_BACK_PHO
 /** Phone scale used by the static lounge HTML. */
 export const LOUNGE_BACK_ROW_SCALE = loungeBackRowScale();
 
+/** Keep Star's offset and floor depth consistent in server and browser placement. */
+export function placeLoungeBackRowStar(placement: LoungeMemberPlacement): LoungeMemberPlacement {
+  const bottom = placement.bottom - 1;
+  return { ...placement, left: '32%', bottom, zIndex: loungeFloorZIndex(bottom) };
+}
+
 /** Pack the four back-row members so their sprites stay beside each other. */
 export function placeLoungeBackRow(
   random: () => number = Math.random,
