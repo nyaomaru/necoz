@@ -85,9 +85,9 @@ const SPECIAL_CAT_NAMES = [
   'quantum',
   'whale',
 ] as const;
-type SpecialCatName = (typeof SPECIAL_CAT_NAMES)[number] | 'csm' | 'gulnur';
+type SpecialCatName = (typeof SPECIAL_CAT_NAMES)[number] | 'csm' | 'gulnur' | 'namrith';
 const SPECIAL_CAT_VARIANT_NAMES = ['earl-gray', 'passion', 'quantum', 'whale'] as const;
-const MINI_CAT_NAMES_WITHOUT_LEFT_SPRITE = ['akhouri', 'g-type'] as const;
+const MINI_CAT_NAMES_WITHOUT_LEFT_SPRITE = ['akhouri', 'g-type', 'namrith'] as const;
 
 const MINI_CAT_SIZE = { width: 625, height: 415 } as const;
 const SPECIAL_CAT_SIZE = { width: 585, height: 440 } as const;
@@ -134,6 +134,7 @@ export const MEMBER_SPECIAL_CAT: Readonly<Record<string, SpecialCatName>> = {
   'NCZ-000021': 'csm',
   'NCZ-000014': 'g-type',
   'NCZ-000015': 'akhouri',
+  'NCZ-000066': 'namrith',
 };
 
 const JOHN_ICON = '/assets/icons/secrets/lounge/cats/john_pause.png';
